@@ -32,3 +32,7 @@ Open public site, member desk, office. Filter contact issues and correct the fic
 
 ## Limitations
 No actual sending, server-side auth, shared database, calendar integration, real policy document hosting or migration. This is not the official website. Browser visual QA and real interactions have not been verified in this environment. The earlier private deck has not been published as a binary; it is held separately. Current deployment may lag the commit. Verify authorization to use the emblem before production.
+
+## 2026-11-28 rebuild (de-slop)
+
+Hans: the site read as ChatGPT slop. Rebuilt the public site from the rule book 2026-2027: real hours, ranges, rules, dues, board contacts, and a new Join page with the paper-form application and a dues calculator. All "preview / fictional / sample / simulation" branding removed from public pages; the office keeps one plain line stating it runs in the browser and sends no email. No Supabase schema exists in this repo (the 86c627dd commit message mentions one, but no supabase/ directory is in the tree); the office still runs on localStorage under key ironhorse-office-v4. Fixed a phone overflow in the office layout (grid items needed min-width:0). Verified: all routes desktop + phone, join submit to office approve, mail record, notice publish, zero console errors.
