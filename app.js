@@ -1,71 +1,230 @@
+/* Iron Horse Gun & Archery Club — public site.
+   Black + gold, minimal. No frameworks, no accounts, no online apply flow.
+   The club runs on paper, email, and in person: applications and payment
+   happen at orientation. Cash or check only. */
 (function(){
 "use strict";
-const $=s=>document.querySelector(s), main=$("#main"), dialog=$("#dialog"), toast=$("#toast");
-const key="ironhorse-office-v4";
-const seed=()=>({members:[
-{id:"IH-0142",name:"Eleanor Brooks",email:"eleanor.brooks@example.com",status:"Current",delivery:"Good",updates:true,dues:"Recorded"},
-{id:"IH-0187",name:"Martin Hale",email:"martin.hale@example.com",status:"Current",delivery:"Bounced",updates:true,dues:"Recorded"},
-{id:"IH-0214",name:"Nora Ellis",email:"nora.ellis@example.com",status:"Current",delivery:"Good",updates:false,dues:"Recorded"},
-{id:"IH-0259",name:"Arthur Bell",email:"arthur.bell@example.com",status:"Current",delivery:"Good",updates:true,dues:"Not recorded"},
-{id:"IH-0306",name:"Ruth Foster",email:"",status:"Current",delivery:"Missing",updates:true,dues:"Not recorded"},
-{id:"IH-0331",name:"Samuel Reed",email:"samuel.reed@example.com",status:"Archived",delivery:"Good",updates:true,dues:"Not recorded"}],
-applications:[],
-notices:[{id:"n1",title:"Range hours",body:"Monday to Saturday, 9:00 am to 30 minutes before sundown. Sunday, 1:00 pm to 30 minutes before sundown. No shooting after dark.",date:"2026-11-27",category:"Standing notice"},{id:"n2",title:"Closed days",body:"The range is closed Easter, Thanksgiving, Christmas, and Timber Creek High School graduation. Other closures are posted here and emailed to members.",date:"2026-11-27",category:"Standing notice"}],
-mail:[{id:"m1",subject:"November club bulletin",body:"Range hours: Monday to Saturday 9:00 am to 30 minutes before sundown. Sunday 1:00 pm to 30 minutes before sundown. No shooting after dark.\n\nThe range is closed Easter, Thanksgiving, Christmas, and Timber Creek High School graduation.\n\nDues for 2027 are $225 for an individual membership and $325 for a family membership. The membership year runs January 1 to December 31.",date:"2026-11-20T14:00:00Z",audience:"Club updates",results:[{id:"IH-0142",name:"Eleanor Brooks",email:"eleanor.brooks@example.com",status:"Delivered"},{id:"IH-0187",name:"Martin Hale",email:"martin.hale@example.com",status:"Bounced"},{id:"IH-0259",name:"Arthur Bell",email:"arthur.bell@example.com",status:"Delivered"}],skipped:1}]});
-function load(){try{const x=JSON.parse(localStorage.getItem(key));if(x&&Array.isArray(x.members)&&Array.isArray(x.notices)&&Array.isArray(x.mail)&&Array.isArray(x.applications))return x}catch{}return seed()}
-let state=load(), search="", filter="All", audience="updates", subject="", body="", deskId=null, deskMiss=false, timer;
-function save(){try{localStorage.setItem(key,JSON.stringify(state))}catch{notify("Browser storage unavailable. Changes last until reload.")}}
-function notify(t){toast.textContent=t;toast.classList.add("show");clearTimeout(timer);timer=setTimeout(()=>toast.classList.remove("show"),3800)}
-const esc=x=>String(x??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const date=x=>new Date(x.length===10?x+"T12:00:00":x).toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"});
-const day=()=>new Date().toISOString().slice(0,10);
-const uid=()=>crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2);
-const sampleEmail=x=>/^[a-z0-9.!#$%&'*+/=?^_`{|}~-]+@example\.(com|org|net)$/i.test(x);
-const deskMember=()=>state.members.find(m=>m.id===deskId)||null;const stampDate=()=>{const d=new Date(),M=["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"];return d.getDate()+" "+M[d.getMonth()]+" "+d.getFullYear()};
-const status=(s)=>'<span class="pill '+(["Bounced","Missing"].includes(s)?"bad":s==="Not recorded"?"wait":s==="Archived"?"neutral":"")+'">'+esc(s)+'</span>';
-const active=()=>state.members.filter(m=>m.status==="Current");
-const targets=()=>active().filter(m=>audience!=="updates"||m.updates);
-const eligible=()=>targets().filter(m=>m.email&&sampleEmail(m.email));
-const brand=()=>'<a class="brand" href="#home"><img src="images/logo-240.png" alt="" width="48" height="40"><span><strong>IRON HORSE</strong><small>CLUB OFFICE</small></span></a>';
-const noticeRows=()=>state.notices.length?state.notices.map(n=>'<article class="logrow"><time datetime="'+esc(n.date)+'">'+esc(date(n.date)).toUpperCase()+' · '+esc(n.category).toUpperCase()+'</time><div><h3>'+esc(n.title)+'</h3><p>'+esc(n.body)+'</p></div></article>').join(""):'<p class="empty">No notices posted.</p>';
-const ruleBook='https://img1.wsimg.com/blobby/go/56e638c7-315d-4cf1-a47e-246aa48a4bdf/downloads/8e50d589-3053-4b2f-92c8-ef1389912b84/Iron%20Horse%20Gun%20%26%20Archery%20club%20Rule%20Book%2011-8-2.pdf';
-const duesTable=()=>'<table class="facts"><thead><tr><th>What</th><th>Amount</th></tr></thead><tbody><tr><td>Application fee, per member</td><td><strong>$25</strong></td></tr><tr><td>Individual membership, per year</td><td><strong>$225</strong></td></tr><tr><td>Family membership, per year</td><td><strong>$325</strong></td></tr><tr><td>New member joining after July 4</td><td><strong>$100 off</strong></td></tr><tr><td>Renewal, first responder, military, or veteran</td><td><strong>$25 off</strong></td></tr></tbody></table><p class="hint">Membership year runs January 1 to December 31. Pay by check or cash at orientation. If the application is not approved, the payment is refunded.</p>';
-function home(){return '<div class="wrap logbook"><div class="margin"><div class="flagboard"><div class="flag hot"><span>RED FLAG</span><em>Range hot. No handling while anyone is downrange.</em></div><div class="flag cold"><span>GREEN FLAG</span><em>Range cold. Safe to go downrange.</em></div></div><div class="margin-note"><h2>At the gate</h2><p>Gate always closed, not locked. Badge on. Sign in when you arrive, sign out when you leave. One guest at a time, and the guest shoots from your port.</p></div><div class="margin-note"><h2>Contact</h2><p>IronHorseGunClub@gmail.com<br>Mail: P.O. Box 340, Blackwood, NJ 08012<br>Dean, 856-535-8622</p></div><div class="margin-note"><h2>Also</h2><p>NRA affiliated. US Law Shield discount code <strong>IronHorse1</strong>.<br>Training: Shoot Safe NJ, Brian Nolder, 856-471-7229.</p></div></div><div class="ledger"><p class="dateline"><span>LOGBOOK</span> '+stampDate()+'</p><h1>Iron Horse Gun &amp; Archery Club</h1><p class="lead">2685 Garwood Rd. Gate always closed. Badge on. Sign in, sign out. Rifle 25, 50, 100 yards. Pistol 25. Buckshot on the 25 and 50 only. Archery: target and field points only. Red flag means hot. Green flag means cold.</p><p class="joinline"><a href="#join">Apply to join</a><a href="#ranges">Read the rules</a></p><section class="entry"><h2>Standing entry: hours</h2><table class="facts"><tbody><tr><td>Monday to Saturday</td><td><strong>9:00 am to 30 minutes before sundown</strong></td></tr><tr><td>Sunday</td><td><strong>1:00 pm to 30 minutes before sundown</strong></td></tr><tr><td>Closed</td><td><strong>Easter, Thanksgiving, Christmas, Timber Creek High School graduation</strong></td></tr></tbody></table><p class="hint">No shooting after dark.</p></section><section class="entry"><h2>The ranges</h2><ul class="plain"><li><strong>Rifle</strong> 25, 50, and 100 yards. 100-yard range is bench-rest only.</li><li><strong>Pistol</strong> 25-yard range.</li><li><strong>Shotgun</strong> Buckshot on the 25 and 50-yard ranges only.</li><li><strong>Archery</strong> Target and field points only.</li></ul><p class="hint">Paper and cardboard targets only. No steel or explosive targets. Two seconds between shots.</p></section><section class="entry"><h2>Dues ledger 2027</h2>'+duesTable()+'<p><a href="#join">How to join &rarr;</a></p></section><section class="entry"><h2>Notices</h2><div class="notice-list">'+noticeRows()+'</div><p><a href="#notices">View all &rarr;</a></p></section></div></div>'}
-function about(){return '<section class="page logpage"><p class="dateline"><span>THE CLUB</span> EST. 1947</p><h1>Iron Horse, since 1947</h1><p class="intro">Private, volunteer-run outdoor club in Sicklerville, Camden County. Rifle, pistol, shotgun, archery. The range is open only when a volunteer range safety officer is on duty. Members only.</p><article class="entry"><h2>The ranges</h2><p>Rifle at 25, 50, and 100 yards, pistol, shotgun, and archery. The 100-yard range is bench-rest only. The range is open only when a volunteer range safety officer is on duty.</p></article><article class="entry"><h2>Board</h2><ul class="plain"><li>Dean, 856-535-8622</li><li>Bill, 609-922-3212</li><li>Brian, 856-471-7229</li><li>Mark, legal counsel, 856-816-3360</li><li>Sue, 856-366-0516</li><li>Joe, 856-516-7958</li></ul></article><article class="entry"><h2>Training</h2><p>Shoot Safe NJ, Brian Nolder, 856-471-7229, Brian@ShootSafeNJ.com. NRA Basic Pistol, USCCA, and NJ PTC/CCARE qualifications at the club.</p></article><article class="entry"><h2>Friends of Iron Horse</h2><p>Pine Valley Gun Club, Berlin, NJ, since 1937.</p></article><article class="entry"><h2>Rule book</h2><p>The rule book 2026-2027 is the source for the hours, rules, and dues on this site. <a href="'+ruleBook+'">Rule book 2026-2027 (PDF) &nearr;</a></p></article></section>'}
-function ranges(){return '<section class="page logpage"><p class="dateline"><span>RANGES &amp; RULES</span> RULE BOOK 2026-2027</p><h1>Ranges &amp; rules</h1><p class="intro">The rule book 2026-2027 is the full text. This page is a summary.</p><article class="entry"><h2>Range hours</h2><p>Monday to Saturday, 9:00 am to 30 minutes before sundown. Sunday, 1:00 pm to 30 minutes before sundown. No shooting after dark. Closed Easter, Thanksgiving, Christmas, and Timber Creek High School graduation.</p></article><article class="entry"><h2>The ranges</h2><ul class="plain"><li><strong>Rifle</strong> 25, 50, and 100 yards. 100-yard range is bench-rest only.</li><li><strong>Pistol</strong> 25-yard range.</li><li><strong>Shotgun</strong> Buckshot on the 25 and 50-yard ranges only, not the 100-yard range.</li><li><strong>Archery</strong> Target and field points only. No firearms on the archery range. No pistol-style crossbows.</li></ul></article><article class="entry"><h2>On the property</h2><ul class="plain"><li>Gate always closed, not locked. The combination lock is for range safety officers and authorized users only.</li><li>Wear your photo ID badge. Sign in when you arrive and sign out when you leave.</li><li>One guest at a time. The guest shares your port, signs in and out, and fills out a guest pass and guest waiver.</li><li>No guests under 12 unless the board approves or an instructor supervises.</li><li>Firearms unloaded arriving and leaving, except law enforcement and NJ Permit to Carry holders.</li></ul></article><article class="entry"><h2>On the line</h2><ul class="plain"><li>Muzzle in a safe direction. Finger off the trigger until ready to shoot. Two seconds between shots.</li><li>Red flag means the range is hot, green flag means cold. No handling firearms while anyone is downrange.</li><li>Paper and cardboard targets only. No steel or explosive targets. No .50 BMG, no automatics, no binary or forced-reset triggers, no steel-core, armor-piercing, tracer, or incendiary ammunition.</li><li>No holster draws without a NJ Permit to Carry or law enforcement credentials.</li><li>No one under 21 shoots a handgun unsupervised by someone over 21. Under 15 only with range officer approval.</li></ul></article><article class="entry"><h2>Full text</h2><p><a href="'+ruleBook+'">Rule book 2026-2027 (PDF) &nearr;</a></p></article></section>'}
-function duesCalc(){const t=document.querySelector('input[name="mtype"]:checked');const when=document.querySelector('input[name="mwhen"]:checked');if(!t||!when)return;const base=t.value==="family"?325:225;const fee=25;const disc=when.value==="after"?100:0;const total=fee+base-disc;const el=$("#calc-out");if(el)el.innerHTML='Amount due at orientation: <strong>$'+total+'</strong> ('+fee+' application fee + '+base+' dues'+(disc?' - '+disc+' after July 4':'')+'). Bring check or cash.';}
-function join(){return '<section class="page logpage"><p class="dateline"><span>JOIN</span> MEMBERSHIP YEAR JAN 1 TO DEC 31</p><h1>How to join</h1><p class="intro">18 or older, US citizen, NJ Firearms ID card, NRA member or applying. The board reviews every application. If the application is not approved, the payment is refunded.</p><article class="entry"><h2>The steps</h2><ol class="steps"><li><strong>Apply below.</strong> The board reviews the application.</li><li><strong>If approved, the club emails an orientation date.</strong></li><li><strong>Come to orientation.</strong> Bring the original application and documents, with check or cash.</li><li><strong>After orientation and the safety observation,</strong> the board issues your badge, armband, and gate card.</li></ol></article><article class="entry"><h2>What you need</h2><ul class="plain"><li>18 or older, US citizen.</li><li>NRA member, or applying. Join through the club at a $10 discount: <a href="https://membership.nra.org/recruiters/join/XI042384">membership.nra.org/recruiters/join/XI042384</a>.</li><li>Valid NJ Firearms ID card, or an out-of-state hunter education card, carry permit, or firearms ID card.</li><li>Driver\'s license or government ID.</li><li>Copies of your NJ Firearms ID card, driver\'s license, and NRA card, plus a 1 inch by 1.25 inch color photo.</li></ul></article><article class="entry"><h2>Dues</h2>'+duesTable()+'<div class="calc"><h3>What you owe at orientation</h3><div class="row-actions"><label class="check"><input type="radio" name="mtype" value="individual" checked> Individual</label><label class="check"><input type="radio" name="mtype" value="family"> Family</label><label class="check"><input type="radio" name="mwhen" value="before" checked> Joining before July 4</label><label class="check"><input type="radio" name="mwhen" value="after"> Joining after July 4</label></div><p id="calc-out" class="total">Amount due at orientation: <strong>$250</strong> (25 application fee + 225 dues). Bring check or cash.</p></div></article><article class="entry"><h2>Application</h2><form id="join-form" class="stack"><div class="split"><label class="field">Last name<input name="last" required></label><label class="field">First name<input name="first" required></label><label class="field">Middle initial<input name="mi" maxlength="1"></label></div><label class="field">Street address<input name="street" required></label><div class="split"><label class="field">City<input name="city" required></label><label class="field">State<input name="state" value="NJ" required></label><label class="field">Zip<input name="zip" required></label></div><div class="split"><label class="field">Home phone<input name="homephone" type="tel"></label><label class="field">Cell phone<input name="cellphone" type="tel" required></label><label class="field">Email<input name="email" type="email" required><small>Use an example.com, example.org, or example.net address in this browser copy.</small></label></div><div class="split"><label class="field">Date of birth<input name="dob" type="date" required></label><label class="field">US citizen<select name="citizen"><option>Yes</option><option>No</option></select></label><label class="field">Occupation<input name="occupation"></label></div><div class="split"><label class="field">NRA member number<input name="nra"></label><label class="field">NRA expiration<input name="nraexp" type="date"></label><label class="field">NJ Firearms ID card number<input name="fid" required></label></div><label class="field">Driver\'s license number<input name="dl" required></label><label class="field">Have you ever been convicted of a crime or disorderly persons offense?<select name="q1"><option>No</option><option>Yes</option></select></label><label class="field">Have you ever had a permit to purchase a firearm or a firearms ID card refused or revoked?<select name="q2"><option>No</option><option>Yes</option></select></label><label class="field">Emergency contact, name and phone<input name="emergency" required></label><label class="check"><input type="checkbox" name="waiver" required> I have read the Release and Waiver of Liability in the rule book and agree to it. <a href="'+ruleBook+'">Rule book 2026-2027 (PDF)</a></label><div><button class="button" type="submit">Submit application</button></div><p class="hint">The board reviews every application. If the application is not approved, the payment is refunded.</p></form></article></section>'}
-function notices(){return '<section class="page logpage"><p class="dateline"><span>NOTICES</span> POSTED AT THE SIGN-IN SHEET</p><h1>Club notices</h1><p class="intro">Hours, closures, and announcements from the club. Closures are also posted at the sign-in sheet, on the range calendar, and emailed to members.</p><div class="notice-list">'+noticeRows()+'</div></section>'}
-function memberPage(){const m=deskMember();if(!m)return '<section class="page logpage"><p class="dateline"><span>MEMBER DESK</span></p><h1>Find your record</h1><p class="intro">Enter your member reference, IH-####. The board issues your reference at orientation, with your badge, armband, and gate card.</p>'+(deskMiss?'<p class="miss">No record with that reference. Check the number on your badge card, or ask the club office.</p>':'')+'<form id="lookup-form" class="stack"><label class="field">Member reference<input name="ref" placeholder="IH-0142" required></label><div><button class="button" type="submit">Find record</button></div></form></section>';return '<section class="page logpage"><p class="dateline"><span>MEMBER DESK</span> '+esc(m.id)+'</p><h1>Member record '+esc(m.id)+'</h1><p class="intro">Your record and your club correspondence.</p><div class="member-card"><h2>'+esc(m.name)+'</h2><dl class="member-summary"><div><dt>Record status</dt><dd>'+status(m.status)+'</dd></div><div><dt>Dues record</dt><dd>'+status(m.dues)+'</dd></div><div><dt>Club updates</dt><dd>'+(m.updates?"Subscribed":"Not subscribed")+'</dd></div></dl></div><div class="member-card"><h2>Contact details</h2><form id="member-form" class="stack"><label class="field">Email address<input name="email" type="email" value="'+esc(m.email)+'" required><small>Use an example.com, example.org, or example.net address in this browser copy.</small></label><label class="check"><input type="checkbox" name="updates" '+(m.updates?"checked":"")+'> Receive optional club updates</label><div><button class="button" type="submit">Save changes</button></div></form></div><div class="member-card"><h2>Club correspondence</h2>'+noticeRows()+'</div><p><a href="#member" data-action="desk-reset">Look up a different record</a></p></section>'}
-const pages=[["office","Overview"],["office/applications","Applications"],["office/members","Member records"],["office/mail","Communications"],["office/notices","Notices"]];
-function officeShell(route,content){return '<div class="office"><aside class="side">'+brand()+'<div><p class="side-label">CLUB OFFICE</p><nav aria-label="Office navigation">'+pages.map(([r,n])=>'<a href="#'+r+'" '+(r===route?'aria-current="page"':'')+'>'+n+'</a>').join("")+'</nav></div><a class="back" href="#home">&larr; Back to website</a></aside><section class="work"><div class="office-top"><span><strong>Club office</strong></span><div class="row-actions"><a class="text-button" href="#home">Website &nearr;</a><button class="secondary" data-action="reset">Reset</button></div></div>'+content+'</section></div>'}
-function overview(){const a=active(),issues=a.filter(m=>m.delivery!=="Good").length,apps=state.applications.filter(x=>x.status==="Received");return '<h1>Club office</h1><p class="sub">The member records and correspondence that need your attention.</p><p class="office-note">This office runs in this browser. No email leaves this page, and no record is shared until the club connects its database.</p><div class="ledger-strip"><div><span>Current members</span><strong>'+a.length+'</strong></div><div><span>Applications waiting</span><strong>'+apps.length+'</strong></div><div><span>Contact issues</span><strong>'+issues+'</strong></div><div><span>Messages recorded</span><strong>'+state.mail.length+'</strong></div></div><div class="split"><div class="panel"><div class="panel-head"><h2>Applications waiting</h2><a href="#office/applications">All applications &rarr;</a></div>'+(!apps.length?'<p>No applications waiting.</p>':apps.slice(0,3).map(x=>'<div class="notice-row" style="grid-template-columns:1fr auto;gap:8px"><div><h3>'+esc(x.name)+'</h3><p>'+esc(x.type)+' &middot; $'+esc(x.amount)+' due at orientation &middot; '+esc(date(x.date))+'</p></div><button class="text-button" data-action="approve-app" data-id="'+esc(x.id)+'">Approve</button></div>').join(""))+'</div><div class="panel"><div class="panel-head"><h2>Contact issues</h2><a href="#office/members">All records &rarr;</a></div>'+(!issues?'<p>No outstanding contact issues.</p>':a.filter(m=>m.delivery!=="Good").map(m=>'<div class="notice-row" style="grid-template-columns:1fr auto;gap:8px"><div><h3>'+esc(m.name)+'</h3><p>'+esc(m.delivery==="Missing"?"No email on file":"Previous delivery bounced")+'</p></div><button class="text-button" data-action="edit" data-id="'+esc(m.id)+'">Review</button></div>').join(""))+'</div></div><div class="split"><div class="panel"><div class="panel-head"><h2>Recent correspondence</h2><a href="#office/mail">Open &rarr;</a></div>'+state.mail.slice(0,3).map(m=>'<div class="notice-row" style="grid-template-columns:1fr auto;gap:8px"><div><h3>'+esc(m.subject)+'</h3><p>'+esc(date(m.date))+'</p></div><button class="text-button" data-action="mail-detail" data-id="'+esc(m.id)+'">Report</button></div>').join("")+'</div><div class="panel"><div class="panel-head"><h2>Club notices</h2><a href="#office/notices">Manage &rarr;</a></div><p>Publish a notice to the club notices and member desk.</p></div></div>'}
-function applicationsPage(){const apps=state.applications;return '<h1>Applications</h1><p class="sub">Applications from the Join page. Approve one to add the applicant as a member; the orientation date is arranged by email.</p>'+(!apps.length?'<p class="empty">No applications yet.</p>':'<div class="table-scroll"><table><thead><tr><th>Applicant</th><th>Type</th><th>Due at orientation</th><th>Date</th><th>Status</th><th>Action</th></tr></thead><tbody>'+apps.map(x=>'<tr><td><strong>'+esc(x.name)+'</strong><small>'+esc(x.id)+' &middot; '+esc(x.email)+'</small></td><td>'+esc(x.type)+'</td><td>$'+esc(x.amount)+'</td><td>'+esc(date(x.date))+'</td><td>'+status(x.status==="Received"?"Not recorded":x.status)+'</td><td>'+(x.status==="Received"?'<button class="text-button" data-action="approve-app" data-id="'+esc(x.id)+'">Approve</button> <button class="text-button" data-action="decline-app" data-id="'+esc(x.id)+'">Decline</button>':esc(x.status))+'</td></tr>').join("")+'</tbody></table></div>')}
-function filtered(){const q=search.toLowerCase().trim();return state.members.filter(m=>(!q||[m.name,m.id,m.email].join(" ").toLowerCase().includes(q))&&(filter==="All"||filter==="Contact issues"&&m.delivery!=="Good"&&m.status==="Current"||m.status===filter))}
-function memberTable(){const rows=filtered();return '<table><thead><tr><th>Member</th><th>Email</th><th>Contact</th><th>Record</th><th>Dues</th><th>Updates</th><th><span class="hint">Action</span></th></tr></thead><tbody>'+rows.map(m=>'<tr><td><strong>'+esc(m.name)+'</strong><small>'+esc(m.id)+'</small></td><td>'+esc(m.email||"Not on file")+'</td><td>'+status(m.delivery)+'</td><td>'+status(m.status)+'</td><td>'+status(m.dues)+'</td><td>'+(m.updates?"Yes":"No")+'</td><td><button class="text-button" data-action="edit" data-id="'+esc(m.id)+'">Edit</button></td></tr>').join("")+'</tbody></table>'+(!rows.length?'<div class="empty">No records match your search.</div>':"")}
-function records(){return '<h1>Member records</h1><p class="sub">Review records, correct contact details, and export the roster.</p><div class="toolbar"><div class="left"><label class="field">Search<input type="search" id="search" placeholder="Name, email or reference" value="'+esc(search)+'"></label><label class="field">Filter<select id="filter">'+["All","Current","Archived","Contact issues"].map(x=>'<option '+(x===filter?"selected":"")+'>'+x+'</option>').join("")+'</select></label></div><button class="secondary" data-action="export">Export roster &darr;</button></div><p class="hint" id="count">'+filtered().length+' records</p><div class="table-scroll" id="members-table">'+memberTable()+'</div>'}
-function updateTable(){$("#members-table").innerHTML=memberTable();$("#count").textContent=filtered().length+" records"}
-function mailSummary(){const t=targets(),e=eligible();return '<strong>'+e.length+' recipients</strong><p>'+ (t.length-e.length)+' missing or invalid email addresses excluded. Archived records are excluded. '+(audience==="updates"?"Optional updates honor preferences.":"Administrative correspondence only; no promotional content.")+'</p>'}
-function mailPage(){return '<h1>Communications</h1><p class="sub">Compose a message, review recipients, and inspect delivery results.</p><div class="split"><form class="panel stack" id="mail-form"><div class="panel-head"><h2>New message</h2></div><label class="field">Recipient group<select id="audience"><option value="updates" '+(audience==="updates"?"selected":"")+'>Subscribed current members</option><option value="office" '+(audience==="office"?"selected":"")+'>Current members &middot; office notice</option></select></label><label class="field">Subject<input id="subject" required maxlength="100" value="'+esc(subject)+'"></label><label class="field">Message<textarea id="body" required maxlength="2000">'+esc(body)+'</textarea></label><div class="row-actions"><button class="secondary" type="button" data-action="template">Use the November bulletin</button><button class="button" type="submit">Review message &rarr;</button></div></form><div class="panel"><h2>Recipient summary</h2><div id="mail-summary" style="margin:14px 0">'+mailSummary()+'</div><div class="callout">Bounces show in the delivery report and on the member record. Correct an address to clear one.</div></div></div><section class="panel"><div class="panel-head"><h2>Delivery history</h2></div><div class="table-scroll"><table><thead><tr><th>Message</th><th>Delivered</th><th>Bounced</th><th>Skipped</th><th>Report</th></tr></thead><tbody>'+state.mail.map(m=>'<tr><td><strong>'+esc(m.subject)+'</strong><small>'+esc(date(m.date))+'</small></td><td>'+m.results.filter(x=>x.status==="Delivered").length+'</td><td>'+m.results.filter(x=>x.status==="Bounced").length+'</td><td>'+m.skipped+'</td><td><button class="text-button" data-action="mail-detail" data-id="'+esc(m.id)+'">View</button></td></tr>').join("")+'</tbody></table></div></section>'}
-function officeNotices(){return '<h1>Club notices</h1><p class="sub">Manage the notices shown on the website and member desk.</p><div class="toolbar"><button class="button" data-action="new-notice">New notice +</button><a class="secondary" href="#notices">View website &rarr;</a></div><div class="panel">'+state.notices.map(n=>'<div class="notice-row" style="grid-template-columns:minmax(0,1fr) auto;gap:12px"><div><p class="hint">'+esc(date(n.date))+' &middot; '+esc(n.category)+'</p><h3>'+esc(n.title)+'</h3><p>'+esc(n.body)+'</p></div><div class="row-actions"><button class="text-button" data-action="edit-notice" data-id="'+esc(n.id)+'">Edit</button><button class="text-button" data-action="delete-notice" data-id="'+esc(n.id)+'">Remove</button></div></div>').join("")+(state.notices.length?"":'<p>No notices yet.</p>')+'</div>'}
-function render(focus=false){const r=location.hash.slice(1)||"home", office=r==="office"||r.startsWith("office/");$("#site-header").classList.toggle("hidden",office);$("#footer").classList.toggle("hidden",office);$("#public-nav").classList.remove("open");$("#menu").setAttribute("aria-expanded","false");document.querySelectorAll("#public-nav a").forEach(a=>{if(a.hash==="#"+r)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});const content=({"home":home,"about":about,"ranges":ranges,"join":join,"notices":notices,"member":memberPage,"office":overview,"office/applications":applicationsPage,"office/members":records,"office/mail":mailPage,"office/notices":officeNotices})[r];main.innerHTML=office?officeShell(r,(content||overview)()):(content||home)();if(focus){window.scrollTo(0,0);main.focus({preventScroll:true})}}
-function modal(title,content){$("#dialog-body").innerHTML='<div class="dialog-head"><h2 id="dialog-title">'+esc(title)+'</h2><button type="button" class="close" data-action="close" aria-label="Close">&times;</button></div>'+content;if(!dialog.open)dialog.showModal()}
-function edit(id){const m=state.members.find(x=>x.id===id);if(!m)return;modal("Edit contact record",'<form class="stack" id="edit-form" data-id="'+esc(id)+'"><p class="hint">'+esc(m.name)+' &middot; '+esc(m.id)+'</p><label class="field">Email address<input name="email" type="email" value="'+esc(m.email)+'"><small>Reserved example domains only. Leave blank if missing.</small></label><label class="check"><input type="checkbox" name="updates" '+(m.updates?"checked":"")+'> Receives optional updates</label><label class="field">Delivery status<select name="delivery">'+["Good","Bounced","Missing"].map(s=>'<option '+(s===m.delivery?"selected":"")+'>'+s+'</option>').join("")+'</select><small>Contact quality only.</small></label><div class="row-actions"><button class="button" type="submit">Save record</button><button class="secondary" type="button" data-action="close">Cancel</button></div></form>')}
-function noticeEdit(id){const n=state.notices.find(x=>x.id===id)||{};modal(n.id?"Edit notice":"New notice",'<form class="stack" id="notice-form" data-id="'+esc(n.id||"")+'"><label class="field">Title<input name="title" required maxlength="100" value="'+esc(n.title||"")+'"></label><label class="field">Category<select name="category">'+["General","Club office","Correspondence","Standing notice"].map(s=>'<option '+(s===n.category?"selected":"")+'>'+s+'</option>').join("")+'</select></label><label class="field">Notice<textarea name="body" required maxlength="2000">'+esc(n.body||"")+'</textarea></label><p class="hint">Publishes to the club notices on this site.</p><button class="button" type="submit">Publish notice</button></form>')}
-function report(id){const m=state.mail.find(x=>x.id===id);if(!m)return;modal("Delivery report",'<div class="stack"><div><h3>'+esc(m.subject)+'</h3><p class="hint">'+esc(date(m.date))+' &middot; '+esc(m.audience)+'</p></div><div class="table-scroll"><table><thead><tr><th>Recipient</th><th>Result</th></tr></thead><tbody>'+m.results.map(r=>'<tr><td><strong>'+esc(r.name)+'</strong><small>'+esc(r.email)+'</small></td><td>'+status(r.status)+'</td></tr>').join("")+'</tbody></table></div><p class="hint">'+m.skipped+' missing/invalid addresses skipped.</p><p class="message-preview">'+esc(m.body)+'</p><button class="secondary" data-action="close">Done</button></div>')}
-function exportCSV(){const safe=v=>{let t=String(v??"");if(/^[=+\-@\t\r]/.test(t))t="'"+t;return '"'+t.replace(/"/g,'""')+'"'};const lines=[["Reference","Name","Email","Status","Delivery","Updates","Dues"],...filtered().map(m=>[m.id,m.name,m.email,m.status,m.delivery,m.updates?"Yes":"No",m.dues])];const url=URL.createObjectURL(new Blob([lines.map(l=>l.map(safe).join(",")).join("\r\n")],{type:"text/csv;charset=utf-8"}));const a=document.createElement("a");a.href=url;a.download="iron-horse-roster.csv";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);notify("Roster exported.")}
-function approveApp(id){const x=state.applications.find(a=>a.id===id);if(!x||x.status!=="Received")return;const nums=state.members.map(m=>parseInt(m.id.slice(3),10)).filter(n=>!isNaN(n));const next="IH-"+String(Math.max(0,...nums)+1).padStart(4,"0");state.members.unshift({id:next,name:x.name,email:x.email,status:"Current",delivery:sampleEmail(x.email)?"Good":"Missing",updates:true,dues:"Not recorded"});x.status="Approved";save();render();notify("Application approved. "+x.name+" is now "+next+".")}
-function declineApp(id){const x=state.applications.find(a=>a.id===id);if(!x||x.status!=="Received")return;x.status="Declined";save();render();notify("Application declined. The payment is refunded.")}
-$("#menu").addEventListener("click",()=>{const n=$("#public-nav"),open=n.classList.toggle("open");$("#menu").setAttribute("aria-expanded",String(open))});
-document.addEventListener("input",e=>{if(e.target.id==="search"){search=e.target.value;updateTable()}if(e.target.id==="subject")subject=e.target.value;if(e.target.id==="body")body=e.target.value});
-document.addEventListener("change",e=>{if(e.target.id==="filter"){filter=e.target.value;updateTable()}if(e.target.id==="audience"){audience=e.target.value;$("#mail-summary").innerHTML=mailSummary()}if(e.target.name==="mtype"||e.target.name==="mwhen")duesCalc()});
-document.addEventListener("click",e=>{const b=e.target.closest("[data-action]");if(!b)return;const a=b.dataset.action,id=b.dataset.id;if(a==="desk-reset"){deskId=null;deskMiss=false;render();return}if(a==="close")dialog.close();if(a==="edit")edit(id);if(a==="export")exportCSV();if(a==="mail-detail")report(id);if(a==="new-notice")noticeEdit();if(a==="edit-notice")noticeEdit(id);if(a==="approve-app")approveApp(id);if(a==="decline-app")declineApp(id);if(a==="delete-notice")modal("Remove this notice?",'<p class="hint">This removes the notice from the club notices.</p><div class="row-actions" style="margin-top:18px"><button class="danger" data-action="confirm-delete" data-id="'+esc(id)+'">Remove notice</button><button class="secondary" data-action="close">Cancel</button></div>');if(a==="confirm-delete"){state.notices=state.notices.filter(n=>n.id!==id);save();dialog.close();render();notify("Notice removed.")}if(a==="template"){subject="November club bulletin";body="Range hours: Monday to Saturday 9:00 am to 30 minutes before sundown. Sunday 1:00 pm to 30 minutes before sundown. No shooting after dark.\n\nThe range is closed Easter, Thanksgiving, Christmas, and Timber Creek High School graduation.\n\nDues for 2027 are $225 for an individual membership and $325 for a family membership. The membership year runs January 1 to December 31.";$("#subject").value=subject;$("#body").value=body;$("#subject").focus()}if(a==="confirm-mail"){b.disabled=true;const t=targets(),r=eligible().map(m=>({id:m.id,name:m.name,email:m.email,status:m.delivery==="Bounced"?"Bounced":"Delivered"}));if(!r.length){dialog.close();notify("No eligible recipients.");return}state.mail.unshift({id:uid(),subject,body,date:new Date().toISOString(),audience:audience==="updates"?"Club updates":"Office notice",results:r,skipped:t.length-r.length});save();subject="";body="";dialog.close();render();notify("Delivery recorded. No email was sent from this page.")}if(a==="reset")modal("Reset the office?",'<p>This restores the starting records and removes changes made in this browser.</p><div class="row-actions" style="margin-top:18px"><button class="danger" data-action="confirm-reset">Reset records</button><button class="secondary" data-action="close">Cancel</button></div>');if(a==="confirm-reset"){state=seed();search="";filter="All";audience="updates";subject="";body="";save();dialog.close();render();notify("Records restored.")}});
-document.addEventListener("submit",e=>{const f=e.target;if(!["member-form","edit-form","notice-form","mail-form","join-form","lookup-form"].includes(f.id))return;e.preventDefault();const data=new FormData(f);
-if(f.id==="lookup-form"){const ref=String(data.get("ref")||"").trim().toUpperCase();deskId=state.members.some(m=>m.id===ref)?ref:null;deskMiss=!deskId;render();return}if(f.id==="join-form"){const em=String(data.get("email")||"").trim().toLowerCase();if(em&&!sampleEmail(em)){const input=f.elements.email;input.setCustomValidity("Use a reserved example.com, example.org, or example.net email.");input.reportValidity();input.addEventListener("input",()=>input.setCustomValidity(""),{once:true});return}const t=document.querySelector('input[name="mtype"]:checked'),when=document.querySelector('input[name="mwhen"]:checked');const base=t&&t.value==="family"?325:225;const total=25+base-(when&&when.value==="after"?100:0);const ref="IH-APP-"+String(Math.floor(1000+Math.random()*9000));const name=[String(data.get("first")).trim(),String(data.get("mi")).trim(),String(data.get("last")).trim()].filter(Boolean).join(" ");state.applications.unshift({id:ref,name,email:em,type:t&&t.value==="family"?"Family":"Individual",amount:total,date:day(),status:"Received"});save();modal("Application received",'<div class="stack"><p>Reference <strong>'+esc(ref)+'</strong></p><p>'+esc(name)+', '+esc(t&&t.value==="family"?"Family":"Individual")+' membership. Amount due at orientation: <strong>$'+total+'</strong>. Bring check or cash.</p><p>The board reviews the application and emails an orientation date. Bring the original application and documents to orientation.</p><button class="secondary" data-action="close">Done</button></div>');return}
-if(f.id==="member-form"||f.id==="edit-form"){const m=f.id==="member-form"?deskMember():state.members.find(x=>x.id===f.dataset.id);if(!m)return;const em=String(data.get("email")||"").trim().toLowerCase();if(em&&!sampleEmail(em)){const input=f.elements.email;input.setCustomValidity("Use a reserved example.com, example.org, or example.net email.");input.reportValidity();input.addEventListener("input",()=>input.setCustomValidity(""),{once:true});return}const old=m.email;m.email=em;m.updates=data.has("updates");m.delivery=!em?"Missing":f.id==="edit-form"?(data.get("delivery")==="Missing"?"Good":data.get("delivery")):old!==em?"Good":m.delivery;save();if(dialog.open)dialog.close();render();notify("Contact record saved.")}
-if(f.id==="notice-form"){const title=String(data.get("title")).trim(),text=String(data.get("body")).trim();if(!title||!text){notify("Enter a title and notice.");return}const n=state.notices.find(x=>x.id===f.dataset.id),patch={title,body:text,category:data.get("category")};if(n)Object.assign(n,patch);else state.notices.unshift({id:uid(),date:day(),...patch});save();dialog.close();render();notify("Notice published.")}
-if(f.id==="mail-form"){subject=$("#subject").value.trim();body=$("#body").value.trim();if(!subject||!body){notify("Enter a subject and message.");return}if(!eligible().length){notify("No eligible recipients.");return}modal("Review message",'<div class="stack"><div>'+mailSummary()+'</div><h3>'+esc(subject)+'</h3><p class="message-preview">'+esc(body)+'</p><div class="row-actions"><button class="button" data-action="confirm-mail">Record the delivery</button><button class="secondary" data-action="close">Back to draft</button></div></div>')}
+var DUES = { fee: 25, individual: 225, family: 325, july4: 100, responder: 25 };
+var RB = "downloads/Iron-Horse-Rule-Book-2026-2027.pdf";
+var APP = "downloads/Iron-Horse-Membership-Application.pdf";
+var WAIVER = "downloads/Iron-Horse-Guest-Waiver.pdf";
+var SAFETY = "downloads/Member-Firearm-Safety-Observation.pdf";
+var NRA = "https://membership.nra.org/recruiters/join/XI042384";
+var view = document.getElementById("view");
+
+function duesTable(){
+  return '<table>' +
+    '<tr><th>Membership</th><th>Per year</th><th>Notes</th></tr>' +
+    '<tr><td><b>Individual</b></td><td><b>$' + DUES.individual + '</b></td><td>Plus $' + DUES.fee + ' application fee for new members</td></tr>' +
+    '<tr><td><b>Family</b></td><td><b>$' + DUES.family + '</b></td><td>Same address; each member applies and meets the same requirements</td></tr>' +
+    '<tr><td>New member, after July 4</td><td>&minus;$' + DUES.july4 + '</td><td>New members only — no discount on renewals</td></tr>' +
+    '<tr><td>Renewal — first responder / military / veteran</td><td>&minus;$' + DUES.responder + '</td><td>Active and retired; renewals only</td></tr>' +
+  '</table>' +
+  '<p class="small muted">Membership year: January 1 – December 31. If an application is not approved, payment is refunded. Pay by check or cash at orientation (new members) or to the membership chair (renewals).</p>';
+}
+
+function hoursTable(){
+  return '<table>' +
+    '<tr><th>Day</th><th>Hours</th></tr>' +
+    '<tr><td>Monday to Saturday</td><td><strong>9:00 am to 30 minutes before sundown</strong></td></tr>' +
+    '<tr><td>Sunday</td><td><strong>1:00 pm to 30 minutes before sundown</strong></td></tr>' +
+    '<tr><td>Closed</td><td><strong>Easter, Thanksgiving, Christmas, Timber Creek High School graduation</strong></td></tr>' +
+  '</table><p class="hint">No shooting after dark.</p>';
+}
+
+function calc(){
+  var t = document.querySelector('input[name="mtype"]:checked');
+  var w = document.querySelector('input[name="mwhen"]:checked');
+  var el = document.getElementById("calc-out");
+  if(!t || !w || !el) return;
+  var base = t.value === "family" ? DUES.family : DUES.individual;
+  var disc = w.value === "after" ? DUES.july4 : 0;
+  var total = DUES.fee + base - disc;
+  el.innerHTML = 'Amount due at orientation: <strong>$' + total + '</strong> (' +
+    DUES.fee + ' application fee + ' + base + ' dues' +
+    (disc ? ' &minus; ' + disc + ' after July 4' : '') + '). Bring check or cash.';
+}
+
+function home(){
+  return '' +
+  '<div class="hero"><div class="wrap grid">' +
+    '<div>' +
+      '<p class="kicker" style="color:var(--gold)">Private · Members-only · Est. 1947</p>' +
+      '<h1>Iron Horse Gun &amp; <em>Archery</em> Club</h1>' +
+      '<p class="lede">Private outdoor club in Sicklerville, Camden County. Rifle, pistol, shotgun, archery. Open only when a volunteer RSO is on duty. No public access.</p>' +
+      '<div class="btn-row">' +
+        '<a class="btn" href="#/join">Join the club</a>' +
+        '<a class="btn ghost" href="#/ranges" style="background:transparent;color:#fff;border-color:#666">Ranges &amp; rules</a>' +
+      '</div>' +
+      '<p class="small" style="color:#9a978c">Range open to members only — an RSO must be on duty.</p>' +
+    '</div>' +
+    '<div class="badge-img"><img src="images/logo-900.png" alt="Iron Horse Gun and Archery Club badge — gold triangle with a locomotive" width="900" height="752"></div>' +
+  '</div></div>' +
+
+  '<section class="block"><div class="wrap">' +
+    '<p class="kicker">The ranges</p>' +
+    '<h2>Four disciplines, one outdoor range</h2>' +
+    '<div class="cards">' +
+      '<div class="card"><h3>Rifle</h3><p>25, 50 and 100-yard ranges. The 100-yard range is bench-rest shooting only.</p></div>' +
+      '<div class="card"><h3>Pistol</h3><p>25-yard range. No holster draws without an NJ Permit to Carry or law-enforcement credentials.</p></div>' +
+      '<div class="card"><h3>Shotgun</h3><p>Buckshot on the 25 and 50-yard ranges only.</p></div>' +
+      '<div class="card"><h3>Archery</h3><p>Target and field points only. No firearms on the archery range.</p></div>' +
+    '</div>' +
+    '<p class="rule">Paper and cardboard targets only. No steel or explosive targets. Two seconds between shots. Red flag means the range is hot, green flag means cold.</p>' +
+  '</div></section>' +
+
+  '<section class="block"><div class="wrap"><div class="two-col">' +
+    '<div><p class="kicker">Range hours</p><h2>When the range is open</h2>' + hoursTable() + '</div>' +
+    '<div><p class="kicker">At the gate</p><h2>Coming to the range</h2>' +
+    '<div class="notice"><p>Gate always closed. Wear your badge. Check in when you arrive and check out when you leave. One guest at a time, and the guest shoots from your port.</p></div>' +
+    '<p><a class="btn ghost" href="#/ranges">Read the range rules</a></p></div>' +
+  '</div></div></section>' +
+
+  '<section class="block"><div class="wrap"><div class="two-col">' +
+    '<div><p class="kicker">Dues</p><h2>Membership dues</h2>' + duesTable() +
+    '<p><a href="#/join">How to join &rarr;</a></p></div>' +
+    '<div><p class="kicker">Notices</p><h2>Club notices</h2>' +
+    '<div class="notice"><h3>Range hours</h3><p>Monday to Saturday, 9:00 am to 30 minutes before sundown. Sunday, 1:00 pm to 30 minutes before sundown. No shooting after dark.</p><p class="small muted">Standing notice · Nov 27, 2026</p></div>' +
+    '<div class="notice"><h3>Closed days</h3><p>The range is closed Easter, Thanksgiving, Christmas, and Timber Creek High School graduation. Other closures are posted here and emailed to members.</p><p class="small muted">Standing notice · Nov 27, 2026</p></div>' +
+    '<p><a href="#/notices">View all notices &rarr;</a></p></div>' +
+  '</div></div></section>';
+}
+
+function about(){
+  return '<section class="block"><div class="wrap">' +
+    '<p class="kicker">The club</p><h1>Iron Horse, since 1947</h1>' +
+    '<p style="font-size:18px;max-width:56ch">Private, volunteer-run outdoor club in Sicklerville, Camden County. Rifle, pistol, shotgun, archery. Members only.</p>' +
+    '<h3>The ranges</h3>' +
+    '<p>Rifle at 25, 50, and 100 yards, pistol, shotgun, and archery. The 100-yard range is bench-rest only. The range is open only when a volunteer RSO is on duty.</p>' +
+    '<h3>Board</h3>' +
+    '<table><tr><th>Name</th><th>Phone</th></tr>' +
+    '<tr><td><b>Dean</b></td><td><a href="tel:8565358622">856-535-8622</a></td></tr>' +
+    '<tr><td><b>Bill</b></td><td><a href="tel:6099223212">609-922-3212</a></td></tr>' +
+    '<tr><td><b>Brian</b></td><td><a href="tel:8564717229">856-471-7229</a></td></tr>' +
+    '<tr><td><b>Mark</b> <span class="muted">— legal counsel</span></td><td><a href="tel:8568163360">856-816-3360</a></td></tr>' +
+    '<tr><td><b>Sue</b></td><td><a href="tel:8563660516">856-366-0516</a></td></tr>' +
+    '<tr><td><b>Joe</b></td><td><a href="tel:8565167958">856-516-7958</a></td></tr></table>' +
+    '<h3>Training</h3>' +
+    '<p><img class="training" src="images/shoot-safe-nj.jpg" alt="Shoot Safe NJ"></p>' +
+    '<p>Shoot Safe NJ, Brian Nolder, <a href="tel:8564717229">856-471-7229</a>, <a href="mailto:Brian@ShootSafeNJ.com">Brian@ShootSafeNJ.com</a>. NRA Basic Pistol, USCCA, and NJ PTC/CCARE qualifications at the club.</p>' +
+    '<p>NRA affiliated. US Law Shield discount code <strong>IronHorse1</strong>.</p>' +
+    '<h3>Friends of Iron Horse</h3>' +
+    '<p>Pine Valley Gun Club, Berlin, NJ, since 1937.</p>' +
+    '<h3>Rule book</h3>' +
+    '<p>The rule book 2026–2027 is the source for the hours, rules, and dues on this site.</p>' +
+    '<p><a class="btn" href="' + RB + '">Rule book 2026–2027 (PDF)</a></p>' +
+  '</div></section>';
+}
+
+function ranges(){
+  return '<section class="block"><div class="wrap">' +
+    '<p class="kicker">Ranges &amp; rules</p><h1>Ranges &amp; rules</h1>' +
+    '<p style="font-size:18px;max-width:56ch">The rule book 2026–2027 is the full text. This page is a summary.</p>' +
+    '<h3>Range hours</h3>' +
+    '<p>Monday to Saturday, 9:00 am to 30 minutes before sundown. Sunday, 1:00 pm to 30 minutes before sundown. No shooting after dark. Closed Easter, Thanksgiving, Christmas, and Timber Creek High School graduation.</p>' +
+    '<h3>The ranges</h3>' +
+    '<ul class="plain">' +
+    '<li><strong>Rifle</strong> — 25, 50, and 100 yards. 100-yard range is bench-rest only.</li>' +
+    '<li><strong>Pistol</strong> — 25-yard range.</li>' +
+    '<li><strong>Shotgun</strong> — Buckshot on the 25 and 50-yard ranges only, not the 100-yard range.</li>' +
+    '<li><strong>Archery</strong> — Target and field points only. No firearms on the archery range. No pistol-style crossbows.</li></ul>' +
+    '<h3>On the property</h3>' +
+    '<ul class="plain">' +
+    '<li>Gate always closed, not locked. The combination lock is for RSOs and authorized users only.</li>' +
+    '<li>Wear your photo ID badge. Check in when you arrive and check out when you leave.</li>' +
+    '<li>One guest at a time. The guest shares your port, checks in and out, and fills out a guest pass and guest waiver.</li>' +
+    '<li>No guests under 12 unless the board approves or an instructor supervises.</li>' +
+    '<li>Firearms unloaded arriving and leaving, except law enforcement and NJ Permit to Carry holders.</li></ul>' +
+    '<h3>On the line</h3>' +
+    '<ul class="plain">' +
+    '<li>Muzzle in a safe direction. Finger off the trigger until ready to shoot. Two seconds between shots.</li>' +
+    '<li>Red flag means the range is hot, green flag means cold. No handling firearms while anyone is downrange.</li>' +
+    '<li>Paper and cardboard targets only. No steel or explosive targets. No .50 BMG, no automatics, no binary or forced-reset triggers, no steel-core, armor-piercing, tracer, or incendiary ammunition.</li>' +
+    '<li>No holster draws without a NJ Permit to Carry or law-enforcement credentials.</li>' +
+    '<li>No one under 21 shoots a handgun unsupervised by someone over 21. Under 15 only with RSO approval.</li></ul>' +
+    '<h3>Full text</h3>' +
+    '<p><a class="btn" href="' + RB + '">Rule book 2026–2027 (PDF)</a></p>' +
+  '</div></section>';
+}
+
+function join(){
+  return '<section class="block"><div class="wrap">' +
+    '<p class="kicker">Join</p><h1>How to join</h1>' +
+    '<p style="font-size:18px;max-width:56ch">Membership is open to adults who are US citizens, hold a NJ Firearms ID card, and are NRA members or applying to be. The membership year runs January 1 to December 31.</p>' +
+    '<h3>The steps</h3>' +
+    '<ol class="steps-list">' +
+    '<li><strong>Download the application below</strong> and fill it out.</li>' +
+    '<li><strong>The board reviews the application.</strong></li>' +
+    '<li><strong>If approved, the club emails an orientation date.</strong></li>' +
+    '<li><strong>Come to orientation.</strong> Bring the original application and documents, with check or cash.</li>' +
+    '<li><strong>After orientation and the safety observation,</strong> the board issues your badge, armband, and gate card.</li></ol>' +
+    '<h3>What you need</h3>' +
+    '<ul class="plain">' +
+    '<li>18 or older, US citizen.</li>' +
+    '<li>NRA member, or applying. Join through the club at a $10 discount: <a href="' + NRA + '">membership.nra.org/recruiters/join/XI042384</a>.</li>' +
+    '<li>Valid NJ Firearms ID card, or an out-of-state hunter education card, carry permit, or firearms ID card.</li>' +
+    '<li>Driver&rsquo;s license or government ID.</li>' +
+    '<li>Copies of your NJ Firearms ID card, driver&rsquo;s license, and NRA card, plus a 1 inch by 1.25 inch color photo.</li></ul>' +
+    '<h3>Dues</h3>' + duesTable() +
+    '<div class="calc"><h3>What you owe at orientation</h3>' +
+    '<div class="radio-row"><label><input type="radio" name="mtype" value="individual" checked> Individual</label>' +
+    '<label><input type="radio" name="mtype" value="family"> Family</label></div>' +
+    '<div class="radio-row"><label><input type="radio" name="mwhen" value="before" checked> Joining before July 4</label>' +
+    '<label><input type="radio" name="mwhen" value="after"> Joining after July 4</label></div>' +
+    '<div class="notice out"><p id="calc-out" style="margin:0">Amount due at orientation: <strong>$250</strong> (25 application fee + 225 dues). Bring check or cash.</p></div></div>' +
+    '<h3>Application</h3>' +
+    '<p>Download the forms, fill them out, and bring the originals to orientation with check or cash. Payment is collected in person with the paperwork and refunded if the application is not approved.</p>' +
+    '<div class="btn-row">' +
+    '<a class="btn" href="' + APP + '">Membership application (PDF)</a>' +
+    '<a class="btn ghost" href="' + WAIVER + '">Guest waiver (PDF)</a>' +
+    '<a class="btn ghost" href="' + SAFETY + '">Firearm safety observation (PDF)</a>' +
+    '<a class="btn ghost" href="' + RB + '">Rule book 2026–2027 (PDF)</a></div>' +
+    '<p class="small muted">Questions? Email <a href="mailto:IronHorseGunClub@gmail.com">IronHorseGunClub@gmail.com</a> or call Dean at <a href="tel:8565358622">856-535-8622</a>.</p>' +
+  '</div></section>';
+}
+
+function notices(){
+  return '<section class="block"><div class="wrap">' +
+    '<p class="kicker">Notices</p><h1>Club notices</h1>' +
+    '<p style="font-size:18px;max-width:56ch">Hours, closures, and announcements from the club.</p>' +
+    '<div class="notice"><h3>Range hours</h3><p>Monday to Saturday, 9:00 am to 30 minutes before sundown. Sunday, 1:00 pm to 30 minutes before sundown. No shooting after dark.</p><p class="small muted">Standing notice · Nov 27, 2026</p></div>' +
+    '<div class="notice"><h3>Closed days</h3><p>The range is closed Easter, Thanksgiving, Christmas, and Timber Creek High School graduation. Other closures are posted here and emailed to members.</p><p class="small muted">Standing notice · Nov 27, 2026</p></div>' +
+  '</div></section>';
+}
+
+var routes = { "": home, "about": about, "ranges": ranges, "join": join, "notices": notices };
+var titles = {
+  "": "Iron Horse Gun & Archery Club — Sicklerville, NJ",
+  "about": "The club — Iron Horse Gun & Archery Club",
+  "ranges": "Ranges & rules — Iron Horse Gun & Archery Club",
+  "join": "Join — Iron Horse Gun & Archery Club",
+  "notices": "Notices — Iron Horse Gun & Archery Club"
+};
+
+function render(){
+  var r = (location.hash || "#/").replace(/^#\/?/, "");
+  var fn = routes[r] || routes[""];
+  view.innerHTML = fn();
+  document.title = titles[r] || titles[""];
+  var nav = document.getElementById("nav");
+  nav.querySelectorAll("a").forEach(function(a){
+    if(a.getAttribute("data-route") === r) a.classList.add("active");
+    else a.classList.remove("active");
+  });
+  nav.classList.remove("open");
+  var btn = document.getElementById("menu-btn");
+  if(btn) btn.setAttribute("aria-expanded", "false");
+  window.scrollTo(0, 0);
+}
+
+document.getElementById("menu-btn").addEventListener("click", function(){
+  var nav = document.getElementById("nav");
+  var open = nav.classList.toggle("open");
+  this.setAttribute("aria-expanded", String(open));
 });
-window.addEventListener("hashchange",()=>{if(dialog.open)dialog.close();render(true)});
+document.addEventListener("change", function(e){
+  if(e.target.name === "mtype" || e.target.name === "mwhen") calc();
+});
+window.addEventListener("hashchange", render);
 render();
 })();
