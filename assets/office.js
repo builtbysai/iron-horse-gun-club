@@ -48,7 +48,7 @@
   function renderAppList() {
     $("#app-list").innerHTML = S.applications.map(function (a) {
       var n = I.contradictions(a, ctx()).length;
-      var label = I.CLOSED[a.status] ? a.status : (I.STEPS[I.stepIndex(a.status)] || {}).label;
+      var label = I.CLOSED[a.status] ? I.CLOSED[a.status] : (I.STEPS[I.stepIndex(a.status)] || {}).label;
       return '<li><button type="button" data-app="' + esc(a.id) + '"' + (a.id === S.sel ? ' aria-current="true"' : '') + '><strong>' + esc(a.id) + ' · ' + esc(a.name) + '</strong><small>' + esc(label) + '</small>' + (n ? '<small class="warn-count">' + n + ' problem' + (n > 1 ? "s" : "") + ' to fix</small>' : '') + '</button></li>';
     }).join("");
   }
@@ -97,7 +97,7 @@
       '<ol class="track" aria-label="Progress">' + track + '</ol>' +
       (problems.length ? '<div class="feed-note feed-error" role="status"><strong>These facts can\'t all be true:</strong><ul>' + problems.map(function (p) { return '<li>' + esc(p) + '</li>'; }).join("") + '</ul>Fix the record before it moves on.</div>' : '') +
       checklist + orient +
-      '<div class="actions">' + buttons + (canWithdraw ? '<button class="btn btn-quiet" type="button" data-act="withdraw">Mark withdrawn</button>' : '') + '</div>' +
+      '<div class="actions">' + buttons + (canWithdraw ? '<button class="btn btn-quiet" type="button" data-act="withdraw">Close: withdrawn or duplicate</button>' : '') + '</div>' +
       '<p id="act-msg" role="alert" class="err"></p>' +
       '<h4>History</h4><ul>' + (a.history || []).slice().reverse().map(function (h) { return '<li>' + esc(when(h.at)) + ' · ' + esc(h.by) + ': ' + esc(h.note || h.action) + '</li>'; }).join("") + '</ul>';
   }

@@ -12,7 +12,7 @@
     { id: "approved", label: "Approved. Orientation to schedule" },
     { id: "active", label: "Orientation done. Member" }
   ];
-  var CLOSED = { declined: "Not approved. Payment refunded if taken.", withdrawn: "Withdrawn by applicant." };
+  var CLOSED = { declined: "Not approved. Payment refunded if taken.", withdrawn: "Closed: withdrawn or a duplicate." };
 
   // What the club's application and rule sheet ask for. "Seen" only.
   var CHECKLIST = [
@@ -49,8 +49,8 @@
     if (r.badgeIssued && !o.attended) out.push("Badge recorded as issued before orientation.");
     if (r.status === "declined" && o.paymentRecorded && !r.refundRecorded) out.push("Not approved, but payment was taken and no refund is recorded.");
     if (r.decision && r.decision.result === "declined" && i >= stepIndex("approved")) out.push("Board decision says not approved, but the record moved past review.");
-    if (ctx && ctx.membershipStatus === "closed" && r.status === "received") out.push("Applications are marked closed, but a new application was logged as received.");
-    if (ctx && ctx.records) {
+    if (ctx && ctx.membershipStatus === "paused" && r.status === "received") out.push("Membership is marked not accepting applications, but a new application was logged as received.");
+    if (ctx && ctx.records && !CLOSED[r.status]) {
       var e = String(r.email || "").trim().toLowerCase();
       var dupes = ctx.records.filter(function (x) { return x.id !== r.id && String(x.email || "").trim().toLowerCase() === e && !CLOSED[x.status]; });
       if (e && dupes.length) out.push("Another open application uses the same email (" + dupes.map(function (d) { return d.id; }).join(", ") + ").");
@@ -93,7 +93,7 @@
         n.status = "active"; return done("Orientation attended. Now a member.");
       case "withdraw":
         if (CLOSED[n.status] || n.status === "active") return fail("This application is already closed.");
-        n.status = "withdrawn"; return done("Withdrawn.");
+        n.status = "withdrawn"; return done("Closed as withdrawn or a duplicate.");
       default:
         return fail("Unknown step.");
     }

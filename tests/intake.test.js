@@ -53,3 +53,15 @@ test("withdraw closes an open application", () => {
   const o = I.advance(clone(F.applications[0]), "withdraw", "t", AT);
   assert.ok(o.ok); assert.strictEqual(o.record.status, "withdrawn");
 });
+
+test("a closed duplicate does not flag itself or the open one", () => {
+  const recs = clone(F.applications);
+  recs[3] = I.advance(recs[3], "withdraw", "t", AT).record;
+  assert.deepStrictEqual(I.contradictions(recs[3], ctx(recs)), []);
+  assert.ok(!I.contradictions(recs[0], ctx(recs)).some((x) => /same email/.test(x)));
+});
+
+test("new application while membership is paused is flagged", () => {
+  const p = I.contradictions(F.applications[0], { records: [F.applications[0]], membershipStatus: "paused" });
+  assert.ok(p.some((x) => /not accepting/.test(x)));
+});
