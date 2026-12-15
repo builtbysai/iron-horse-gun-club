@@ -25,10 +25,9 @@ def page(file, title, body, review=""):
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#f5f0e6">
+<meta name="theme-color" content="#111111">
 <title>{title} · Iron Horse Gun &amp; Archery Club (review build)</title>
 <link rel="icon" href="assets/img/logo-240.png">
-<link rel="preload" href="assets/fonts/ih-serif.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/ih-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/site.css">
 </head>
@@ -64,9 +63,9 @@ def page(file, title, body, review=""):
     (ROOT / file).write_text(html)
 
 
-def head(kicker, h1, lede="", extra=""):
+def head(h1, lede="", extra=""):
     lede = f'<p class="lede">{lede}</p>' if lede else ""
-    return f'<section class="head"><div class="wrap"><p class="kicker">{kicker}</p><h1>{h1}</h1>{lede}{extra}</div></section>'
+    return f'<section class="head"><div class="wrap"><h1>{h1}</h1>{lede}{extra}</div></section>'
 
 
 page(
@@ -76,13 +75,12 @@ page(
 <section class="head">
   <div class="wrap intro">
     <div>
-      <p class="kicker">Sicklerville, New Jersey</p>
-      <h1>A members&rsquo; range in Sicklerville since 1947.</h1>
-      <p class="lede">Rifle, pistol, shotgun and archery ranges, run by volunteers. Members shoot while a club range safety officer is on duty.</p>
+      <h1>Iron Horse Gun &amp; Archery Club</h1>
+      <p class="lede">A private range on Garwood Road in Sicklerville, run by its members since 1947. Rifle, pistol, shotgun and archery. Members shoot when a club range safety officer is on duty.</p>
       <p class="go"><a href="range.html">Hours and range rules</a><a href="membership.html">How to join</a><a href="range.html#guests">Bringing a guest</a></p>
     </div>
     <div class="board" aria-labelledby="h-today">
-      <div class="board-head"><h2 id="h-today" data-today-date>Today</h2><span>At the range</span></div>
+      <div class="board-head"><h2 id="h-today" data-today-date>Today</h2></div>
       <dl>
         <div class="row"><dt>RSO on duty</dt><dd data-today-rso><span class="dim">Loading</span></dd></div>
         <div class="row"><dt>Shooting ends</dt><dd data-stop-time>&nbsp;</dd></div>
@@ -111,8 +109,7 @@ page(
 page(
     "membership.html",
     "Membership",
-    head("Membership", "Joining Iron Horse",
-         "Six steps, from the application to the waiver.",
+    head("Membership", "",
          '<div data-membership="long"></div>')
     + f"""
 <section class="section">
@@ -130,7 +127,7 @@ page(
     </div>
     <aside class="side">
       <h2 id="h-who">Who can join</h2>
-      <ul class="ticks">
+      <ul class="plain">
         <li>18 or older</li>
         <li>U.S. citizen</li>
         <li>NRA member</li>
@@ -154,7 +151,7 @@ page(
 page(
     "range.html",
     "Range",
-    head("The range", "Before you drive out",
+    head("Hours and range rules",
          "2685 Garwood Road, Sicklerville. Members only, and only while a club range safety officer is on duty.")
     + f"""
 <section class="section">
@@ -214,7 +211,7 @@ page(
 page(
     "calendar.html",
     "Schedule",
-    head("Schedule", "RSO schedule",
+    head("RSO schedule",
          "Members shoot only while an RSO is on duty. Shooting ends 30 minutes before sunset.")
     + """
 <section class="section">
@@ -229,16 +226,16 @@ page(
 page(
     "about.html",
     "Contact",
-    head("Contact", "Getting in touch",
-         "Iron Horse is a private club, run by volunteers and affiliated with the NRA. Nobody receives mail at the range, so write to the PO box.")
+    head("Contact",
+         "Iron Horse is a private club, run by volunteers and affiliated with the NRA.")
     + """
 <section class="section">
   <div class="wrap">
-    <div class="cards3">
-      <div><h3>Email</h3><p>IronHorseGunClub@gmail.com</p></div>
-      <div><h3>Mail</h3><p>PO Box 340<br>Blackwood, NJ 08012</p></div>
-      <div><h3>The range (no mail)</h3><p>2685 Garwood Rd<br>Sicklerville, NJ 08081</p></div>
-    </div>
+    <dl class="facts">
+      <div><dt>Email</dt><dd>IronHorseGunClub@gmail.com</dd></div>
+      <div><dt>Mail</dt><dd>PO Box 340, Blackwood, NJ 08012</dd></div>
+      <div><dt>Range</dt><dd>2685 Garwood Rd, Sicklerville, NJ 08081<small>No mail is delivered to the range.</small></dd></div>
+    </dl>
   </div>
 </section>
 <section class="section">
