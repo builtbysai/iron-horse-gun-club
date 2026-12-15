@@ -86,6 +86,26 @@ Commits 83c4f17 to 1efb56d. Same preview host and remote browser.
 
 Not re-run in the third pass: the bulletin retry (office logic unchanged since the second pass) and the database rule tests (schema unchanged).
 
+## Final pass (colour and cleanup), December 15
+
+Commits 78cb232 to 3989811. Same preview host and remote browser.
+
+| Test | Width | Result |
+|---|---|---|
+| Node tests | n/a | **18 of 18 pass** |
+| Home with live forecast | 1440 | **Pass.** Today board: RSO 12–4 PM, shooting ends 4:06 PM, 64° drizzle; 7-day timetable |
+| Home | 820 | **Pass.** Intro and today board side by side |
+| Home | 500 | **Pass.** Board stacks; timetable rows in two lines |
+| Phone menu | 500 | **Pass after a fix.** The header row lost height when the menu opened; fixed in 3989811. Escape closes the menu and focus stays on the button |
+| Membership, range, contact | 1440 | **Pass** |
+| Both feeds failing | 1440 | **Pass.** "Schedule unavailable"; "Forecast unavailable"; stop time still shown |
+| Forecast timeout with a saved copy | 500 | **Pass.** Seen live: "Forecast offline. Last saved just now." |
+| Office role limits | 1440 | **Pass.** Board can approve A-102; secretary can't |
+| Bulletin preview | 1440 | **Pass.** 21 entries, 13 people, 6 email, 4 paper |
+| No send links, no volunteer names, no phone numbers | all | **Pass** (grep) |
+
+Not re-run in the final pass, because only styles and page text changed: the stale and empty schedule states, the office status change reaching the public pages, the bulletin retry and the database rule tests.
+
 ## Not verified
 
 - **A full forecast outage with no saved copy:** tested only with `?weather=fail`. A real timeout with a saved copy was seen once in the second pass.

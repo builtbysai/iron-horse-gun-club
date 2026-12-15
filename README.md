@@ -4,7 +4,7 @@ This is a clean-slate rebuild for the club's board to review. It is not the offi
 
 ## What it includes
 
-- **Public pages:** Home, Range, Schedule, Membership, Contact. Paper and ink with the club's gold emblem, set in Source Serif 4 and Source Sans 3 (SIL Open Font License, subset and renamed in `assets/fonts/`).
+- **Public pages:** Home, Range, Schedule, Membership, Contact. The club's own black and emblem gold on white, set in Source Sans 3 (SIL Open Font License, subset and renamed in `assets/fonts/`).
 - **Today at the range:** RSO on duty, when shooting ends and the forecast, then the week as a timetable. Each feed shows when it was last updated and what happens if it fails. Layouts for phone, tablet and desktop.
 - **Office demo:** at `office/`, with fictional people and reserved example domains. It shows:
   - an application moving through review
