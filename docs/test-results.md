@@ -1,0 +1,53 @@
+# Test results
+
+Run December 15, 2026. The browser tests were run in a remote Chromium (time zone UTC) against the branch preview, at `https://raw.githack.com/builtbysai/iron-horse-gun-club/<commit>/`. Commits tested: 603749e, f04ce1e, 9fbe6fc and b91aaf3.
+
+## Automated
+
+| Suite | Command | Result |
+|---|---|---|
+| Bulletin, intake and sunset logic | `node --test tests/*.test.js` | **18 of 18 pass** |
+| Database rules (local Postgres 16, Supabase stubs) | `bash scripts/test-rls.sh` (run as a non-root user) | **28 of 28 pass** |
+
+The database checks cover:
+
+- **Access:** no access for anon or for a user with no role; nobody can grant themselves a role.
+- **Secretary:** can write bulletins but not applications.
+- **Recipients:** duplicate recipients are rejected; delivered and bounced rows are final.
+- **Chair:** cannot record a board decision.
+- **Board:** cannot change paperwork.
+- **Applications:** only one open application per email.
+- **Audit log:** cannot be updated or deleted.
+
+## In the browser
+
+| Test | Width | Result |
+|---|---|---|
+| Home with live Open-Meteo forecast | 1440 | **Pass.** 63°F, 7-day table. Sunset 4:36 PM and stop 4:06 PM, matching the club's own widget. "Last updated" shown. Sample schedule labeled |
+| Forecast and schedule both failing (`?weather=fail&schedule=fail`) | 1440 | **Pass.** "Forecast unavailable" with calculated sunset table; "Schedule unavailable … assume no RSO is on duty"; Today box says the same |
+| Stale schedule (`calendar.html?schedule=stale`) | 1440 | **Pass.** "May be out of date … 3 days ago" |
+| Stale forecast (`?weather=stale`) | 1440 | **Pass.** Labeled sample, "Last updated 9 hr ago" |
+| Empty schedule (`?schedule=empty`) | 1440 | **Pass.** "No shifts are listed … not that the range is open" |
+| Phone home page | 500 | **Pass.** Today box, notices and the stop-shooting time are in the first two screens (original: weather about 1,400 px down) |
+| Phone menu | 500 | **Pass** after a fix. Opens and closes with the button. Escape did not close it; fixed in f04ce1e |
+| Phone office | 500 | **Pass.** Tabs wrap; application list and detail readable |
+| Keyboard tabs in office | 1440 | **Pass.** Arrow, Home and End keys move between tabs and update the address |
+| Role limits in the demo | 1440 | **Pass.** Chair can't approve; secretary can't see paperwork; member sees "No office access" |
+| Application walkthrough A-101 | 1440 | **Pass.** Send to board blocked with 4 of 5 checks; board approves; orientation blocked until originals and payment are ticked; history recorded |
+| Contradictory intake | 1440 | **Pass** after a fix. A-103 shows 3 problems. A closed duplicate no longer flags itself (fixed in 603749e) |
+| Bulletin, required notice, all 4 lists | 1280/1440 | **Pass.** 21 to 22 list entries become 13 to 14 people; merged and left-out people listed with reasons; paper copies listed |
+| Simulated delivery and retry | 1440 | **Pass.** First send: 4 delivered, 2 deferred, 1 bounced. Retry resends only the 2 deferred. Third press sends nothing ("skipped 7") |
+| Status change in office reaches public pages | 500 | **Pass** after a fix. Membership and home pages show the new status. Fixed: changing status now suggests a matching next step (it used to keep "download the application" under "Not accepting"), shows a saved message, and the home button reads "Membership details" when not accepting |
+| List counts after a new member | 1440 | Bug found: picker showed 11 when the list had 12. Fixed in f04ce1e; not re-checked in the browser |
+| No send links | all | **Pass.** 0 mailto links in built pages (grep) |
+| No real people | repo | **Pass.** grep found no calendar volunteer names or board phone numbers |
+
+## Not verified
+
+- **Real network failure of the forecast:** I could only block Open-Meteo by the `?weather=fail` switch. The timeout and cache fallback code ran in the stale test, not against a real outage.
+- **Real phones:** iPhone Safari and Android Chrome were not tested. Phone width was checked in desktop Chromium at 500 px, the smallest the test browser allows. 390 px was viewed only through `phone.html` frames.
+- **Assistive technology:** screen reader output and a colour contrast audit.
+- **A hosted Supabase project:** not created, by instruction. Unauthorized access was tested on local Postgres with stubbed auth only.
+- **The club's actual calendar as a feed:** it would need the calendar owner's permission.
+- **Unauthorized office access in the browser demo:** no real check exists there. Roles are a demo switch; the database rules are where access is enforced.
+- **Opening a link with only `#bulletin` changed:** it does not switch tabs without a reload. Minor.
