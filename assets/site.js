@@ -99,7 +99,7 @@
           F.shifts.forEach(function (s) { items.push({ date: addDays(TODAY, s.dayOffset), start: s.start, end: s.end, title: s.title, kind: "shift" }); });
           F.closures.forEach(function (c) { items.push({ date: c.date, title: c.title, kind: "closure" }); });
         }
-        resolve({ state: "ok", items: items, fetchedAt: fetchedAt, source: F.source });
+        resolve({ state: "ok", fixture: true, items: items, fetchedAt: fetchedAt, source: F.source });
       }, 150);
     });
   }
@@ -141,9 +141,12 @@
       var cl = todays.filter(function (i) { return i.kind === "closure"; })[0];
       var sh = todays.filter(function (i) { return i.kind === "shift"; });
       var stopT = time(new Date(sunsetFor(TODAY).getTime() - 30 * 60000));
-      var html = cl ? '<p class="big">' + esc(cl.title) + '</p>'
+      var pre = res.fixture ? '<p class="feed-note feed-warn"><strong>Sample schedule.</strong> These shifts are made up to show the layout.</p>' : '';
+      var stale = (Date.now() - new Date(res.fetchedAt).getTime()) > 36 * 3600000;
+      if (stale) pre += '<p class="feed-note feed-warn"><strong>Schedule may be out of date.</strong> Check the club calendar before you go.</p>';
+      var html = pre + (cl ? '<p class="big">' + esc(cl.title) + '</p>'
         : sh.length ? '<p class="big">RSO listed ' + sh.map(function (s) { return hm(s.start) + " to " + hm(s.end); }).join(", ") + '</p>'
-        : '<p class="big">No RSO shift listed today</p>';
+        : '<p class="big">No RSO shift listed today</p>');
       html += '<p>All shooting stops at <strong>' + stopT + '</strong> today (30 minutes before sunset).</p>';
       html += '<p class="source">From the schedule below. Not an official open or closed signal: RSOs are volunteers and can change shifts at short notice.</p>';
       t.innerHTML = html;
