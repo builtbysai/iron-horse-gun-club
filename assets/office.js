@@ -237,12 +237,23 @@
     Array.prototype.forEach.call($("#n-form").elements, function (x) { x.disabled = !canNotice; });
   }
   var LABELS = { accepting: "Accepting applications", waitlist: "Wait list: applications are queued", paused: "Not accepting applications right now" };
+  // Suggested next step for each status, so a status change can't leave the old instructions behind.
+  var NEXT = {
+    accepting: C.membership.nextStep,
+    waitlist: "The club is keeping a wait list. [The club writes here how to join it and when to send the application.]",
+    paused: "The club is not taking applications right now. [The club writes here when to check back.]"
+  };
+  $("#s-state").addEventListener("change", function () {
+    var cur = $("#s-next").value.trim(), isDefault = Object.keys(NEXT).some(function (k) { return NEXT[k] === cur; });
+    if (!cur || isDefault) $("#s-next").value = NEXT[$("#s-state").value];
+    else $("#s-saved").textContent = "Check the next step still matches this status.";
+  });
   $("#s-form").addEventListener("submit", function (e) {
     e.preventDefault(); if (!can("status.edit")) return;
     var pub = load(PUB, {});
     pub.membership = { state: $("#s-state").value, label: LABELS[$("#s-state").value], nextStep: $("#s-next").value.trim(), source: "Club office (demo)", asOf: new Date().toISOString().slice(0, 10), ownerConfirmed: $("#s-confirmed").checked };
     save(PUB, pub); audit("Membership status", pub.membership.label);
-    renderAll();
+    renderAll(); $("#s-saved").textContent = "Saved. The home and Membership pages now show " + pub.membership.label + ".";
   });
   $("#n-form").addEventListener("submit", function (e) {
     e.preventDefault(); if (!can("notices.edit")) return;
