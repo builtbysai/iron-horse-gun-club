@@ -72,7 +72,7 @@
       el.innerHTML =
         '<p class="status-line status-' + tone + '"><span class="status-dot" aria-hidden="true"></span><strong>' + esc(membership.label) + '</strong></p>' +
         '<p>' + esc(membership.nextStep) + '</p>' +
-        (long ? "" : '<p><a class="btn" href="membership.html">How to apply</a></p>') +
+        (long ? "" : '<p><a class="btn" href="membership.html">' + (membership.state === "accepting" ? "How to apply" : "Membership details") + '</a></p>') +
         '<p class="source">Status from: ' + esc(membership.source) + ', ' + esc(membership.asOf) + '. ' +
         (membership.ownerConfirmed ? "Confirmed by the club." : '<span class="flag">Not yet confirmed by the club.</span>') + '</p>';
     });
