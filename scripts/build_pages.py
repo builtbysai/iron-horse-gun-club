@@ -112,7 +112,7 @@ page(
     "membership.html",
     "Membership",
     head("Membership", "Joining Iron Horse",
-         "Apply by email and the board reviews it. The last two steps happen at the range, in person.",
+         "Six steps, from the application to the waiver.",
          '<div data-membership="long"></div>')
     + f"""
 <section class="section">
