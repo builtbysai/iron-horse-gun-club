@@ -60,6 +60,7 @@ h3 { font-size: 24px; line-height: 1; }
 .hero { position: relative; overflow: hidden; border-bottom: 1px solid var(--line); background:
   radial-gradient(1200px 600px at 78% 30%, rgba(194,162,27,.13), transparent 60%), var(--bg); }
 .hero .wrap { position: relative; display: grid; grid-template-columns: 1.05fr 1fr; gap: 48px; align-items: center; padding-top: 64px; padding-bottom: 64px; }
+.hero-mark { width: 104px; margin-bottom: 26px; }
 .hero h1 { font-size: clamp(64px, 9.4vw, 132px); line-height: .84; letter-spacing: -.005em; }
 .hero h1 span { display: block; color: var(--gold-hi); }
 .hero .lede { font: 700 clamp(19px, 2.2vw, 24px)/1.2 var(--display); letter-spacing: .14em; text-transform: uppercase; color: var(--dim); margin: 26px 0 0; }
@@ -70,8 +71,8 @@ h3 { font-size: 24px; line-height: 1; }
 .today { background: rgba(20,20,18,.92); border: 1px solid var(--line); border-top: 4px solid var(--gold-hi); padding: 26px 28px 22px; backdrop-filter: blur(4px); }
 .today-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
 .today-date { font: 700 15px/1 var(--display); letter-spacing: .2em; text-transform: uppercase; color: var(--dim); }
-.stop-label { font: 700 16px/1 var(--display); letter-spacing: .2em; text-transform: uppercase; color: var(--gold-hi); margin: 24px 0 6px; }
-.stop-time { font: 800 clamp(84px, 11vw, 132px)/.82 var(--display); letter-spacing: -.01em; }
+.stop-label { font: 700 16px/1 var(--display); letter-spacing: .2em; text-transform: uppercase; color: var(--gold-hi); margin: 30px 0 14px; }
+.stop-time { font: 800 clamp(96px, 12vw, 168px)/.8 var(--display); letter-spacing: -.015em; margin: 0; }
 .stop-time small { font-size: .36em; letter-spacing: .04em; margin-left: .12em; color: var(--dim); }
 .today-row { display: flex; flex-wrap: wrap; gap: 10px 22px; margin-top: 24px; padding-top: 18px; border-top: 1px solid var(--line); align-items: center; }
 .wx-now { display: flex; align-items: center; gap: 10px; font: 700 22px/1 var(--display); letter-spacing: .04em; }
@@ -233,7 +234,8 @@ html:not(.review-on) .review-slot { display: none; }
   .brand b { font-size: 22px; }
   .top .wrap { min-height: 64px; }
   .hero .wrap { padding-top: 30px; padding-bottom: 30px; gap: 26px; }
-  .hero h1 { font-size: 64px; }
+  .hero-mark { width: 104px; margin-bottom: 26px; }
+.hero h1 { font-size: 64px; }
   .hero .lede { font-size: 16px; margin-top: 16px; }
   .rings { width: 560px; height: 560px; right: -260px; top: 22%; }
   .today { padding: 20px 18px 18px; }

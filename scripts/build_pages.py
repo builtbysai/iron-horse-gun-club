@@ -84,6 +84,7 @@ page(
   {RINGS}
   <div class="wrap">
     <div>
+      <img class="hero-mark" src="assets/img/logo-240.png" width="104" height="87" alt="">
       <p class="eyebrow">Sicklerville, NJ · Since 1947</p>
       <h1>Iron Horse <span>Gun &amp; Archery</span></h1>
       <p class="lede">Rifle · Pistol · Shotgun · Archery</p>
