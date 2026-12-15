@@ -184,9 +184,9 @@ page(
     <div>
       <h2 id="h-forms">Forms</h2>
       <ul class="links">
-        <li><a href="{FORMS}">Rule sheet 2026–2027<small>Rules, hours, dues and the member waiver</small></a></li>
-        <li><a href="{MEMBERSHIP}">Membership application<small>Sign, email, bring originals to orientation</small></a></li>
-        <li><a href="{FORMS}">Guest release<small>Signed on paper before the firing line</small></a></li>
+        <li><a href="{FORMS}"><span>Rule sheet 2026–2027<small>Rules, hours, dues and the member waiver</small></span></a></li>
+        <li><a href="{MEMBERSHIP}"><span>Membership application<small>Sign, email, bring originals to orientation</small></span></a></li>
+        <li><a href="{FORMS}"><span>Guest release<small>Signed on paper before the firing line</small></span></a></li>
       </ul>
     </div>
   </div>
@@ -241,9 +241,9 @@ page(
   <div class="wrap">
     <div class="block-head"><h2 id="h-links">Elsewhere</h2></div>
     <ul class="links">
-      <li><a href="https://membership.nra.org/recruiters/join/XI042384">Join the NRA through the club<small>$10 off</small></a></li>
-      <li><a href="https://www.facebook.com/groups/1567274403518234/">Club Facebook group</a></li>
-      <li><a href="https://www.pinevalleygunclub.com">Pine Valley Gun Club<small>Friend of the club · Berlin, NJ</small></a></li>
+      <li><a href="https://membership.nra.org/recruiters/join/XI042384"><span>Join the NRA through the club<small>$10 off</small></span></a></li>
+      <li><a href="https://www.facebook.com/groups/1567274403518234/"><span>Club Facebook group</span></a></li>
+      <li><a href="https://www.pinevalleygunclub.com"><span>Pine Valley Gun Club<small>Friend of the club · Berlin, NJ</small></span></a></li>
     </ul>
   </div>
 </section>

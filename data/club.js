@@ -23,7 +23,7 @@ window.IHClub = {
   membership: {
     state: "accepting",            // accepting | waitlist | paused
     label: "Accepting applications",
-    nextStep: "Download the application, fill it in, sign it, and email it with copies of the documents it asks for. After the board approves it, you'll be invited to an in-person orientation.",
+    nextStep: "Apply by email. Orientation and the waiver are in person.",
     source: "Club Membership page",
     sourceUrl: "https://ironhorsegunclub.com/membership-1",
     asOf: "2026-12-15",
