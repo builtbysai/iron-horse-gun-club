@@ -64,6 +64,28 @@ Commits 1af0b16 to bf7e69a. Same preview host and browser.
 
 Not re-checked after the redesign: an office status change reaching the public pages.
 
+## Third pass (redesign), December 15
+
+Commits 83c4f17 to 1efb56d. Same preview host and remote browser.
+
+| Test | Width | Result |
+|---|---|---|
+| Node tests | n/a | **18 of 18 pass** |
+| Home with live forecast | 1440 | **Pass.** Today board: RSO 12–4 PM, shooting ends 4:06 PM, 64° cloudy; 7-day timetable with forecast highs |
+| Home | 820 | **Pass.** Intro and today board side by side; timetable full width |
+| Home | 500 | **Pass.** Menu button; board stacks; timetable rows in two lines |
+| Phone menu | 500 | **Pass.** Opens with the button; Escape closes it and focus stays on the button |
+| Membership, range, contact | 1440 | **Pass** |
+| Both feeds failing | 1440 | **Pass.** "Schedule unavailable … assume no RSO"; "Forecast unavailable"; stop time still shown from the sunset table |
+| Stale schedule (`calendar.html?schedule=stale`) | 1440 | **Pass.** Stale alert; three weekly tables; Christmas shown closed |
+| Empty schedule and review mode (`?review=1&schedule=empty`) | 1440 | **Pass.** "No RSO listed. No shooting without an RSO."; two items to confirm |
+| Office status change reaching the public pages | 1440 | **Pass.** Wait list set in the office showed on the home membership box; reset after |
+| Office role limits | 1440 | **Pass.** Board can approve A-102; secretary can't |
+| Bulletin preview | 1440 | **Pass.** 21 entries, 13 people, 6 email, 4 paper, 4 left out or merged with reasons |
+| No send links, no volunteer names, no phone numbers | all | **Pass** (grep) |
+
+Not re-run in the third pass: the bulletin retry (office logic unchanged since the second pass) and the database rule tests (schema unchanged).
+
 ## Not verified
 
 - **A full forecast outage with no saved copy:** tested only with `?weather=fail`. A real timeout with a saved copy was seen once in the second pass.
