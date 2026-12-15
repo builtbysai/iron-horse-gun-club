@@ -240,7 +240,8 @@ h3 { font-size: 20px; }
   .split > aside { display: block; }
   .split > aside.stack > * + * { margin-top: 32px; }
   .board { padding: 18px 18px 14px; }
-  .board .row { grid-template-columns: 1fr; gap: 2px; padding: 12px 0; }
+  .board .row { grid-template-columns: 7.6em 1fr; gap: 10px; padding: 12px 0; }
+  .board dd { font-size: 18px; }
   .cards3 { grid-template-columns: 1fr; }
   .cards3 > div, .cards3 > div + div { padding: 14px 0; border-left: 0; }
   .band .wrap span:last-child { display: none; }
@@ -262,6 +263,8 @@ h3 { font-size: 20px; }
   .tt .end:not(:empty)::before { content: "Ends "; }
   .foot .wrap { grid-template-columns: 1fr; }
 }
+
+@media (max-width: 380px) { .board .row { grid-template-columns: 1fr; gap: 2px; } }
 
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 @media print {
