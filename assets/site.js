@@ -53,6 +53,11 @@
       btn.setAttribute("aria-expanded", String(!open));
       menu.classList.toggle("open", !open);
     });
+    if (btn && menu) document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && btn.getAttribute("aria-expanded") === "true") {
+        btn.setAttribute("aria-expanded", "false"); menu.classList.remove("open"); btn.focus();
+      }
+    });
     var here = location.pathname.split("/").pop() || "index.html";
     document.querySelectorAll("#site-menu a").forEach(function (a) {
       if (a.getAttribute("href") === here) a.setAttribute("aria-current", "page");

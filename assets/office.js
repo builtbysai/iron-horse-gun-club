@@ -134,8 +134,12 @@
 
   // ---------- bulletin ----------
   function renderListPicker() {
-    $("#b-lists").innerHTML = S.lists.map(function (l, k) {
-      return '<label class="choice"><input type="checkbox" name="list" value="' + l.id + '"' + " checked" + '> <span><strong>' + esc(l.name) + '</strong> ' + l.members.length + ' entries · ' + esc(l.source) + '</span></label>';
+    // Keep what the secretary ticked; refresh the entry counts after a new member joins a list.
+    var box = $("#b-lists"), had = box.querySelectorAll('input[name="list"]').length, on = {};
+    box.querySelectorAll('input[name="list"]:checked').forEach(function (x) { on[x.value] = true; });
+    box.innerHTML = S.lists.map(function (l, k) {
+      var checked = had ? !!on[l.id] : true;
+      return '<label class="choice"><input type="checkbox" name="list" value="' + l.id + '"' + (checked ? " checked" : "") + '> <span><strong>' + esc(l.name) + '</strong> ' + l.members.length + ' entries · ' + esc(l.source) + '</span></label>';
     }).join("");
   }
   function currentBulletin() {
@@ -255,10 +259,10 @@
   function renderAll() {
     var none = S.role === "member";
     $("#no-access").hidden = !none; $("#office-app").hidden = none;
-    renderApps(); renderPreview(); renderLists(); renderSettings();
+    renderListPicker(); renderApps(); renderPreview(); renderLists(); renderSettings();
   }
 
-  renderListPicker(); renderAll();
+  renderAll();
   var start = tabs.filter(function (t) { return "#" + t.id.slice(2) === location.hash; })[0];
   if (start) selectTab(start);
   if (S.bulletin) stepper(S.outbox && Object.keys(S.outbox).length ? 3 : 2); else stepper(1);
