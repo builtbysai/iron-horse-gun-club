@@ -1,17 +1,41 @@
-# Iron Horse website and club office
+# Iron Horse Gun & Archery Club: review build
 
-A rebuild of the club's website and office tools, written from the club's rule book (2026-2027): real hours, ranges, rules, dues, and contacts. Original black-and-gold emblem, information-led layout. Records live in the browser until the club connects its database; no email is sent from this site.
+This is a clean-slate rebuild for the club's board to review. It is not the official site. The official site is https://ironhorsegunclub.com/.
 
-## Pages
+## What it includes
 
-- [Website](https://builtbysai.com/iron-horse-gun-club/)
-- [Join the club](https://builtbysai.com/iron-horse-gun-club/#join)
-- [Ranges & rules](https://builtbysai.com/iron-horse-gun-club/#ranges)
-- [Member desk](https://builtbysai.com/iron-horse-gun-club/#member)
-- [Club office](https://builtbysai.com/iron-horse-gun-club/#office)
-- [Owner presentation](presentations/owner.html)
-- [Internal presentation (public-safe revision)](presentations/internal.html)
+- **Public pages:** Today, Membership, Range rules & forms, RSO schedule, About. Each fact names its source and date.
+- **Notices, forecast, schedule and membership status:** these come first on a phone, and each shows when it was last updated and what happens if it fails.
+- **Office demo:** at `office/`, with fictional people and reserved example domains. It shows:
+  - an application moving through review
+  - a bulletin going from audience to recipient preview to simulated delivery
+- **Supabase schema proposal:** in `supabase/`, with role tests run on local Postgres. Nothing is written to a hosted project.
 
-Run `python -m http.server 8000` in the repo root. No dependencies or build step.
+## Run it
 
-Read [HANDOFF.md](HANDOFF.md) and [AGENTS.md](AGENTS.md). Do not enter real records or credentials. The earlier private PDF/PPTX remains separate because this repository is public. Both revised decks are printable HTML. The original official website is authoritative.
+```
+python3 -m http.server 8000
+```
+
+Then open http://localhost:8000/. There is no build step. `phone.html` shows three pages at phone width.
+
+Test switches on any public page:
+
+- `?weather=live|fixture|fail|stale`
+- `?schedule=fixture|fail|stale|empty`
+- `?review=0` hides the "for the club to confirm" box
+
+## Tests
+
+```
+node --test tests/*.test.js     # bulletin, intake, sunset logic
+bash scripts/test-rls.sh        # database rules; needs PostgreSQL 16, run as a non-root user
+```
+
+## Read next
+
+- `docs/research-map.md`: the site audit, contradictions, calendar and weather trace, keep/change/confirm decisions
+- `docs/email-records-map.md`: email and records findings and what would settle them
+- `docs/test-results.md`: what passed and what wasn't verified
+- `HANDOFF.md`: technical notes and citations
+- `AGENTS.md`: rules for anyone changing this repo
