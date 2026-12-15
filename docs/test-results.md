@@ -44,7 +44,7 @@ The database checks cover:
 
 ## Second pass (design), December 15
 
-Commits 1af0b16 to bf1bdcd. Same preview host and browser.
+Commits 1af0b16 to bf7e69a. Same preview host and browser.
 
 | Test | Width | Result |
 |---|---|---|
@@ -58,7 +58,11 @@ Commits 1af0b16 to bf1bdcd. Same preview host and browser.
 | Bulletin retry after redesign | 1440 | **Pass.** First send: 3 delivered, 2 deferred, 1 bounced. Second press retried only the 2 deferred (2 attempts each); "skipped 4 … nobody got a second copy" |
 | No send links, no volunteer names | all | **Pass** (grep) |
 
-Not re-checked after the redesign: `?review=1`, stale and empty schedule states, and an office status change reaching the public pages. The code paths are unchanged from the first pass, where they passed.
+| Stale schedule (`calendar.html?schedule=stale`) | 500 | **Pass.** "Schedule last updated 3 days ago. Check the club calendar before you drive out." |
+| Empty schedule (`?schedule=empty`) | 500 | **Pass.** "No shifts listed yet. That means no RSO, not an open range." Today panel says "No RSO listed" |
+| Review mode (`?review=1`) | 500 | **Pass.** "For the club to confirm (2)" shows the access rule and history items; hidden without the switch |
+
+Not re-checked after the redesign: an office status change reaching the public pages.
 
 ## Not verified
 
