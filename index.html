@@ -4,62 +4,65 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Today at Iron Horse · Iron Horse Gun &amp; Archery Club (review build)</title>
+<meta name="theme-color" content="#0c0c0b">
+<title>Today · Iron Horse Gun &amp; Archery Club (review build)</title>
 <link rel="icon" href="assets/img/logo-240.png">
-<link rel="stylesheet" href="assets/club.css">
+<link rel="preload" href="assets/fonts/BarlowCondensed-ExtraBold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/site.css">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<div class="demo-band" role="note"><div class="wrap">Review build for the club's board. Not the official site, and nothing here is live. The official site is <a href="https://ironhorsegunclub.com/">ironhorsegunclub.com</a>.</div></div>
-<header class="masthead">
+<div class="band" role="note"><div class="wrap"><span>Review build · Not the official site</span><span><a href="https://ironhorsegunclub.com/">ironhorsegunclub.com</a></span></div></div>
+<header class="top">
   <div class="wrap">
-    <a class="emblem" href="index.html"><img src="assets/img/logo-240.png" width="64" height="54" alt="Iron Horse Gun and Archery Club emblem"></a>
-    <a class="club" href="index.html"><b>Iron Horse</b><span>Gun &amp; Archery Club · Since 1947</span></a>
+    <a class="brand" href="index.html"><img src="assets/img/logo-240.png" width="48" height="40" alt=""><b>Iron Horse</b></a>
     <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-menu">Menu</button>
-    <nav id="site-menu" aria-label="Main"><ul><li><a href="index.html">Today</a></li><li><a href="membership.html">Membership</a></li><li><a href="range.html">Range rules & forms</a></li><li><a href="calendar.html">RSO schedule</a></li><li><a href="about.html">About & contact</a></li></ul></nav>
+    <nav id="site-menu" aria-label="Main"><ul><li><a href="index.html">Today</a></li><li><a href="membership.html">Join</a></li><li><a href="range.html">Range</a></li><li><a href="calendar.html">Schedule</a></li><li><a href="about.html">Contact</a></li></ul></nav>
   </div>
 </header>
-<div class="page-head"><div class="wrap"><h1>Today at Iron Horse</h1><p>Private, members-only rifle, pistol, shotgun and archery ranges in Sicklerville, NJ.</p></div></div>
-<main id="main" class="wrap" tabindex="-1">
+<main id="main" tabindex="-1">
+<div class="review-slot"><div class="wrap" data-review="r-access,r-years"></div></div>
 
-<div data-review="r-access,r-years"></div>
-<div class="cols">
-  <section class="section" aria-labelledby="h-today">
-    <h2 id="h-today">Today</h2>
-    <div data-today><p>Loading today's schedule…</p></div>
-    <p>Range access is for current members only, and only when a club-approved RSO is on duty.</p>
-  </section>
-  <section class="section" aria-labelledby="h-notices">
-    <h2 id="h-notices">Notices</h2>
+<section class="hero">
+  <svg class="rings" viewBox="0 0 800 800" aria-hidden="true"><circle cx="400" cy="400" r="390" stroke-width="2"/><circle cx="400" cy="400" r="320" stroke-width="2"/><circle cx="400" cy="400" r="250" stroke-width="2"/><circle cx="400" cy="400" r="180" stroke-width="26"/><circle cx="400" cy="400" r="110" stroke-width="2"/><circle cx="400" cy="400" r="46" stroke-width="40"/></svg>
+  <div class="wrap">
+    <div>
+      <p class="eyebrow">Sicklerville, NJ · Since 1947</p>
+      <h1>Iron Horse <span>Gun &amp; Archery</span></h1>
+      <p class="lede">Rifle · Pistol · Shotgun · Archery</p>
+    </div>
+    <div class="today" aria-labelledby="h-today">
+      <div class="today-head"><h2 id="h-today" class="today-date" data-today-date>Today</h2><span data-today-rso></span></div>
+      <p class="stop-label">Last shot today</p>
+      <p class="stop-time" data-stop-time>&nbsp;</p>
+      <div class="today-row"><div class="wx-now" data-wx-now><span class="dim">Loading forecast</span></div></div>
+      <p class="meta" data-feed-meta></p>
+    </div>
+  </div>
+</section>
+<section class="block" aria-labelledby="h-week">
+  <div class="wrap">
+    <div class="block-head"><h2 id="h-week">This week</h2><a class="more" href="calendar.html">Full schedule</a></div>
+    <div data-week><p class="dim">Loading…</p></div>
+  </div>
+</section>
+<section class="block join" aria-labelledby="h-join">
+  <div class="wrap" data-join></div>
+</section>
+<section class="block" aria-labelledby="h-notices">
+  <div class="wrap">
+    <div class="block-head"><h2 id="h-notices">Notices</h2></div>
     <div data-notices></div>
-  </section>
-</div>
-<section class="section" aria-labelledby="h-schedule">
-  <h2 id="h-schedule">RSO schedule, next 7 days</h2>
-  <div data-schedule data-days="7"><p>Loading schedule…</p></div>
-  <p><a href="calendar.html">Full schedule</a></p>
+  </div>
 </section>
-<section class="section" aria-labelledby="h-weather">
-  <h2 id="h-weather">Forecast and sunset</h2>
-  <div data-weather><p>Loading forecast…</p></div>
-</section>
-<div class="cols">
-  <section class="section" aria-labelledby="h-join">
-    <h2 id="h-join">Membership</h2>
-    <div data-membership></div>
-  </section>
-  <section class="section" aria-labelledby="h-hours">
-    <h2 id="h-hours">Range hours</h2>
-    <div data-fact="hours"></div>
-  </section>
-</div>
 
 </main>
-<footer class="site-foot">
+<footer class="foot">
   <div class="wrap">
-    <div><h2>Iron Horse Gun &amp; Archery Club</h2><p>Private, members-only club. No public access.</p><p>2685 Garwood Rd, Sicklerville, NJ 08081<br><span class="muted">Physical address. No mail.</span></p></div>
-    <div><h2>Mail and email</h2><p>PO Box 340, Blackwood, NJ 08012</p><p><span class="addr">IronHorseGunClub@gmail.com</span> <small>(the club's published address; this preview has no send links)</small></p></div>
-    <div><h2>Club office</h2><p><a href="office/index.html">Office demo</a> (fictional records)</p><p><a href="https://membership.nra.org/recruiters/join/XI042384">Join the NRA through the club</a></p></div>
+    <div><img src="assets/img/logo-240.png" width="68" height="57" alt="Iron Horse Gun and Archery Club"><p>Since 1947.<br>Private. Members only.</p></div>
+    <div><b>Range</b><p>2685 Garwood Rd<br>Sicklerville, NJ 08081</p><p>No mail at the range.</p></div>
+    <div><b>Mail</b><p>PO Box 340<br>Blackwood, NJ 08012</p><p><span class="addr">IronHorseGunClub@gmail.com</span></p></div>
+    <div><b>Links</b><p><a href="https://membership.nra.org/recruiters/join/XI042384">Join the NRA</a></p><p><a href="https://www.facebook.com/groups/1567274403518234/">Facebook group</a></p><p><a href="office/index.html">Office demo</a></p></div>
   </div>
 </footer>
 <script src="data/club.js"></script>
