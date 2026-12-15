@@ -49,7 +49,7 @@ window.IHClub = {
   /* Notices copied from the club's own pages for this demo. Office demo can add more. */
   notices: [
     { id: "n-xmas", date: "2026-12-25", kind: "closure", title: "Range closed for Christmas", body: "Christmas is one of the club's listed closed days.", source: "Club rule sheet and the club's Google calendar", required: true },
-    { id: "n-sunset", date: null, kind: "rule", title: "Last shot 30 minutes before sunset", body: "Sunset is early this time of year. Each day's stop time is in the schedule.", source: "Club home page weather box and rule sheet", required: true }
+    { id: "n-sunset", date: null, kind: "rule", title: "Shooting ends 30 minutes before sunset", body: "Sunset is early this time of year. Each day's stop time is in the schedule.", source: "Club home page weather box and rule sheet", required: true }
   ],
 
   /* Conflicts found on the club's own site. Shown in review mode only. */
