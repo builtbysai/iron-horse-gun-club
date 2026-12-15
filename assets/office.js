@@ -78,7 +78,7 @@
       ? '<fieldset><legend>Paperwork (record only that it was seen)</legend>' + I.CHECKLIST.map(function (c) {
           return '<label class="choice"><input type="checkbox" data-check="' + c.id + '"' + (a.checklist && a.checklist[c.id] ? " checked" : "") + (edit && a.status === "checking" ? "" : " disabled") + '> <span>' + esc(c.label) + '</span></label>';
         }).join("") + '</fieldset>'
-      : '<p class="source">Paperwork details are visible to the membership chair and the board only.</p>';
+      : '<p class="source">Paperwork: membership chair and board only.</p>';
     var o = a.orientation || {};
     var orient = a.status === "approved" || a.status === "active"
       ? '<fieldset><legend>Orientation (in person)</legend>' +
@@ -211,7 +211,7 @@
     }).join("");
     var run = S.lastRun || { attempted: [], skipped: [] };
     el.innerHTML = '<h3 tabindex="-1">Simulated delivery</h3>' +
-      '<p class="feed-note feed-warn">Simulated. No email left this browser. Addresses use reserved example domains that cannot receive mail.</p>' +
+      '<p class="feed-note feed-warn">Simulated. Nothing left this browser.</p>' +
       '<p><strong>' + sum.delivered + '</strong> delivered · <strong>' + sum.deferred + '</strong> waiting to retry · <strong>' + sum.bounced + '</strong> bounced · ' + sum.totalAttempts + ' attempts in all.</p>' +
       (run.skipped.length ? '<p>Last run skipped ' + run.skipped.length + ' address' + (run.skipped.length > 1 ? "es" : "") + ' that already had a final result, so nobody got a second copy.</p>' : '') +
       '<div class="table-wrap"><table><thead><tr><th scope="col">Address</th><th scope="col">Result</th><th scope="col">Attempts</th><th scope="col">Detail</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
@@ -240,8 +240,8 @@
   // Suggested next step for each status, so a status change can't leave the old instructions behind.
   var NEXT = {
     accepting: C.membership.nextStep,
-    waitlist: "The club is keeping a wait list. [The club writes here how to join it and when to send the application.]",
-    paused: "The club is not taking applications right now. [The club writes here when to check back.]"
+    waitlist: "Email the club to join the wait list.",
+    paused: "Check back for the next opening."
   };
   $("#s-state").addEventListener("change", function () {
     var cur = $("#s-next").value.trim(), isDefault = Object.keys(NEXT).some(function (k) { return NEXT[k] === cur; });

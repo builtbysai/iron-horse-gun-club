@@ -11,7 +11,7 @@
 </head>
 <body class="office">
 <a class="skip" href="#main">Skip to content</a>
-<div class="demo-band" role="note"><div class="wrap"><strong>Office demo.</strong> Fictional people and reserved example.org addresses only. Runs in this browser. Sends nothing. Not the club's system.</div></div>
+<div class="demo-band" role="note"><div class="wrap"><strong>Office demo</strong> · Fictional records · Sends nothing</div></div>
 <header class="masthead office-head">
   <div class="wrap">
     <a class="emblem" href="../index.html"><img src="../assets/img/logo-240.png" width="64" height="54" alt="Back to the public pages"></a>
@@ -27,7 +27,7 @@
   </div>
 </header>
 <main id="main" class="wrap" tabindex="-1">
-  <p id="role-note" class="source">Switching role here only changes what this demo shows. In a real system the database enforces it; those rules are in <code>supabase/</code> and are tested.</p>
+  <p id="role-note" class="source">Switch roles to see what each person can do.</p>
   <div id="no-access" class="feed-note feed-error" hidden><strong>No office access.</strong> Members see the public pages only. The office is limited to the people the board names, each with only the parts their job needs.</div>
   <div id="office-app">
     <div class="tabs" role="tablist" aria-label="Office sections">
@@ -71,16 +71,16 @@
 
     <section role="tabpanel" id="p-lists" aria-labelledby="t-lists" tabindex="0" hidden>
       <h2>Lists</h2>
-      <p class="source">Four lists kept in different places, as many volunteer clubs do. The same person can be on several.</p>
+      <p class="source">Four lists, kept in four places. People overlap.</p>
       <div id="lists-out"></div>
       <h2>History</h2>
-      <p class="source">Every change in this demo, with who and when. In the proposed database this log can be added to but not edited or deleted.</p>
+      <p class="source">Every change, who and when. Nothing can be edited after the fact.</p>
       <div id="audit-out"></div>
     </section>
 
     <section role="tabpanel" id="p-settings" aria-labelledby="t-settings" tabindex="0" hidden>
       <h2>Membership status</h2>
-      <p>One setting. The home page and the Membership page both read it, so they can't disagree.</p>
+      <p class="source">One setting. Every page reads it.</p>
       <form id="s-form" class="panel">
         <label class="field">Status
           <select id="s-state">
@@ -104,8 +104,8 @@
     </section>
 
     <section role="tabpanel" id="p-records" aria-labelledby="t-records" tabindex="0" hidden>
-      <h2>What this system keeps, and what stays offline</h2>
-      <p>Until the board decides otherwise, these stay on paper or in the club's own hands. The system only notes that a step happened, who did it and when.</p>
+      <h2>What stays offline</h2>
+      <p class="source">These stay on paper. The system only notes that the step happened.</p>
       <div class="table-wrap"><table>
         <thead><tr><th scope="col">Record</th><th scope="col">Where it stays</th><th scope="col">What the system notes</th></tr></thead>
         <tbody>
@@ -118,7 +118,6 @@
           <tr><th scope="row">Member contact details and mail preference</th><td>Proposed: the contact register.</td><td>Name, email, email status, mailing preference, opt-out for optional updates.</td></tr>
         </tbody>
       </table></div>
-      <p class="source">No legal or retention rule was found on the club's public pages. If the club has one, it should be checked before it shapes this list.</p>
     </section>
   </div>
 </main>
