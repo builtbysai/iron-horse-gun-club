@@ -4,7 +4,7 @@ This is a clean-slate rebuild for the club's board to review. It is not the offi
 
 ## What it includes
 
-- **Public pages:** Today, Membership, Range rules & forms, RSO schedule, About. Each fact names its source and date.
+- **Public pages:** Today, Join, Range, Schedule, Contact. Dark and gold, built on the club emblem, with Barlow type (SIL Open Font License, in `assets/fonts/`).
 - **Notices, forecast, schedule and membership status:** these come first on a phone, and each shows when it was last updated and what happens if it fails.
 - **Office demo:** at `office/`, with fictional people and reserved example domains. It shows:
   - an application moving through review
@@ -23,7 +23,7 @@ Test switches on any public page:
 
 - `?weather=live|fixture|fail|stale`
 - `?schedule=fixture|fail|stale|empty`
-- `?review=0` hides the "for the club to confirm" box
+- `?review=1` shows the items the club still needs to confirm
 
 ## Tests
 

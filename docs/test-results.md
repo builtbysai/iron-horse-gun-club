@@ -42,9 +42,27 @@ The database checks cover:
 | No send links | all | **Pass.** 0 mailto links in built pages (grep) |
 | No real people | repo | **Pass.** grep found no calendar volunteer names or board phone numbers |
 
+## Second pass (design), December 15
+
+Commits 1af0b16 to bf1bdcd. Same preview host and browser.
+
+| Test | Width | Result |
+|---|---|---|
+| Node tests after the redesign | n/a | **18 of 18 pass** |
+| Home, membership, range, schedule | 1440 | **Pass.** Today panel shows RSO 12–4 PM, last shot 4:06 PM, live forecast 63° cloudy; 7-day tiles; 21-day schedule with Christmas closed |
+| Home, membership, range, contact | 500 | **Pass.** Today panel first on screen; tiles stack; footer readable |
+| Both feeds failing | 500 | **Pass.** "Schedule unavailable"; every tile "Unknown"; last-shot time still shown |
+| Real forecast timeout | 500 | **Pass.** One live request timed out; the page fell back to the saved forecast and said "Forecast offline · last saved 2 min ago" |
+| Phone menu | 500 | **Pass.** Opens with the button; Escape closes it and returns focus to the button |
+| Office restyle, role limits | 1440 | **Pass.** Chair can't approve A-102; board can |
+| Bulletin retry after redesign | 1440 | **Pass.** First send: 3 delivered, 2 deferred, 1 bounced. Second press retried only the 2 deferred (2 attempts each); "skipped 4 … nobody got a second copy" |
+| No send links, no volunteer names | all | **Pass** (grep) |
+
+Not re-checked after the redesign: `?review=1`, stale and empty schedule states, and an office status change reaching the public pages. The code paths are unchanged from the first pass, where they passed.
+
 ## Not verified
 
-- **Real network failure of the forecast:** I could only block Open-Meteo by the `?weather=fail` switch. The timeout and cache fallback code ran in the stale test, not against a real outage.
+- **A full forecast outage with no saved copy:** tested only with `?weather=fail`. A real timeout with a saved copy was seen once in the second pass.
 - **Real phones:** iPhone Safari and Android Chrome were not tested. Phone width was checked in desktop Chromium at 500 px, the smallest the test browser allows. 390 px was viewed only through `phone.html` frames.
 - **Assistive technology:** screen reader output and a colour contrast audit.
 - **A hosted Supabase project:** not created, by instruction. Unauthorized access was tested on local Postgres with stubbed auth only.

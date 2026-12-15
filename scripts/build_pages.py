@@ -210,7 +210,7 @@ page(
     "calendar.html",
     "Schedule",
     hero('<p class="eyebrow">RSO schedule</p><h1>Next <span>three weeks</span></h1>',
-         '<p class="sub">RSO on duty means members can shoot.</p>')
+         '<p class="sub">Members shoot only while an RSO is on duty.</p>')
     + """
 <section class="block" aria-labelledby="h-cal">
   <div class="wrap">
