@@ -118,3 +118,4 @@ body.office {
   .office .tabs { flex-wrap: nowrap; overflow-x: auto; }
   .office .tabs button { white-space: nowrap; }
 }
+.office .masthead .club b, .office .masthead .club span { text-transform: none; }
