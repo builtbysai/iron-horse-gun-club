@@ -83,15 +83,14 @@
 
   // ---- membership (one source) ----
   var TONE = { accepting: "ok", waitlist: "warn", paused: "stop" };
-  var SHORT = { accepting: "Six steps. Two of them in person.", waitlist: "The club is keeping a wait list.", paused: "Not taking applications right now." };
   function renderMembership() {
-    var chip = '<span class="chip chip-' + (TONE[membership.state] || "warn") + '">' + esc(membership.label) + '</span>';
+    var mark = '<span class="st st-' + (TONE[membership.state] || "warn") + '">' + esc(membership.label) + '</span>';
     $$('[data-membership="long"]').forEach(function (el) {
-      el.innerHTML = chip + (membership.nextStep ? '<p class="sub">' + esc(membership.nextStep) + '</p>' : '');
+      el.innerHTML = '<p class="status">' + mark + (membership.nextStep ? '<span>' + esc(membership.nextStep) + '</span>' : '') + '</p>';
     });
     var j = $("[data-join]");
-    if (j) j.innerHTML = '<img src="assets/img/logo-240.png" width="132" height="110" alt="">' +
-      '<div><p class="eyebrow">Membership</p><h2 id="h-join">' + esc(membership.label) + '</h2><p>' + esc(SHORT[membership.state] || "") + '</p></div>' +
+    if (j) j.innerHTML = '<h2 id="h-join">Membership</h2>' + mark +
+      (membership.nextStep ? '<p>' + esc(membership.nextStep) + '</p>' : '') +
       '<a class="btn" href="membership.html">' + (membership.state === "accepting" ? "How to join" : "Details") + '</a>';
   }
 
@@ -102,8 +101,9 @@
       .sort(function (a, b) { return (a.date || "9") < (b.date || "9") ? -1 : 1; });
     if (!list.length) { el.innerHTML = '<p class="dim">Nothing posted.</p>'; return; }
     el.innerHTML = '<ul class="notices">' + list.map(function (n) {
-      var d = n.date ? '<small>' + esc(utcDay(n.date, { weekday: "short" })) + '</small>' + esc(utcDay(n.date, { month: "short", day: "numeric" })) : '<small>Every day</small>Rule';
-      return '<li class="notice notice-' + esc(n.kind) + '"><p class="n-date">' + d + '</p><p class="n-title">' + esc(n.title) + (n.demo ? ' <span class="tag">Demo</span>' : '') + '</p></li>';
+      var d = n.date ? '<small>' + esc(utcDay(n.date, { weekday: "short" })) + '</small>' + esc(utcDay(n.date, { month: "short", day: "numeric" })) : '<small>Standing</small>Rule';
+      return '<li class="notice notice-' + esc(n.kind) + '"><p class="n-date">' + d + '</p><div><p class="n-title">' + esc(n.title) + (n.demo ? ' <span class="tag">Demo</span>' : '') + '</p>' +
+        (n.body ? '<p class="n-body">' + esc(n.body) + '</p>' : '') + '</div></li>';
     }).join("") + '</ul>';
   }
 
@@ -126,13 +126,16 @@
   }
   function isStale(res) { return res.state === "ok" && (Date.now() - new Date(res.fetchedAt).getTime()) > 36 * 3600000; }
   function dayInfo(res, d) {
-    if (res.state !== "ok") return { cls: "", rso: "Unknown" };
+    if (res.state !== "ok") return { cls: "", mark: '<span class="st st-warn">Unknown</span>' };
     var items = res.items.filter(function (i) { return i.date === d; });
     var cl = items.filter(function (i) { return i.kind === "closure"; })[0];
     var sh = items.filter(function (i) { return i.kind === "shift"; });
-    if (cl) return { cls: "is-closed", rso: "Closed", chip: '<span class="chip chip-stop">Closed</span>' };
-    if (sh.length) { var t = sh.map(function (s) { return span(s.start, s.end); }).join(", "); return { cls: "has-rso", rso: t, chip: '<span class="chip chip-ok">RSO ' + esc(t) + '</span>' }; }
-    return { cls: "no-rso", rso: "No RSO", chip: '<span class="chip">No RSO listed</span>' };
+    if (cl) {
+      var why = String(cl.title || "").replace(/^Range closed:\s*/, "");
+      return { cls: "is-closed", closed: true, mark: '<span class="st st-stop">Closed' + (why ? ", " + esc(why) : "") + '</span>' };
+    }
+    if (sh.length) { var t = sh.map(function (s) { return span(s.start, s.end); }).join(", "); return { cls: "has-rso", times: t, mark: '<span class="st st-ok">' + esc(t) + '</span>' }; }
+    return { cls: "no-rso", mark: '<span class="st st-none">No RSO listed</span>' };
   }
   function scheduleAlert(res) {
     var cal = '<a href="' + C.official.calendar + '">club calendar</a>';
@@ -141,22 +144,35 @@
     if (!res.items.length) return '<p class="alert" role="status">No shifts listed yet. That means no RSO, not an open range.</p>';
     return "";
   }
-  function tiles(res, wx, days, cls) {
-    var out = [];
-    for (var i = 0; i < days; i++) {
-      var d = addDays(TODAY, i), info = dayInfo(res, d), w = "";
-      var wi = wx && wx.data ? wx.data.daily.time.indexOf(d) : -1;
-      if (wi >= 0) w = '<span class="d-wx" title="' + esc(WMO[wx.data.daily.weather_code[wi]] || "") + '">' + iconFor(wx.data.daily.weather_code[wi]) + Math.round(wx.data.daily.temperature_2m_max[wi]) + '°</span>';
-      out.push('<li class="day ' + info.cls + (d === TODAY ? " is-today" : "") + '">' +
-        '<span class="d-name">' + (d === TODAY ? "Today" : esc(utcDay(d, { weekday: "short" }))) + '</span>' +
-        '<span class="d-num">' + esc(utcDay(d, { day: "numeric" })) + '<span class="sr-only"> ' + esc(utcDay(d, { month: "long" })) + '</span></span>' +
-        '<span class="d-rso">' + esc(info.rso) + '</span>' +
-        '<span class="d-foot">' + (info.cls === "is-closed" ? "<span></span>" : '<span>Stop ' + esc(time(stopFor(d, wx)).replace(/ [AP]M$/, "")) + '</span>') + w + '</span></li>');
-    }
-    return '<ol class="days ' + (cls || "") + '">' + out.join("") + '</ol>';
+  function wxCell(wx, d) {
+    var wi = wx && wx.data ? wx.data.daily.time.indexOf(d) : -1;
+    if (wi < 0) return "";
+    var code = wx.data.daily.weather_code[wi];
+    return '<span class="wx" title="' + esc(WMO[code] || "") + '">' + iconFor(code) + Math.round(wx.data.daily.temperature_2m_max[wi]) + '°<span class="sr-only"> ' + esc(WMO[code] || "") + '</span></span>';
   }
-  function legend(res) {
-    return '<p class="legend"><span><i class="l-ok"></i>RSO on duty</span><span><i></i>No RSO listed</span><span><i class="l-stop"></i>Closed</span><span>Stop = last shot, PM</span>' +
+  // A timetable of `days` days from `from`. A real table; CSS folds it to two-line rows on a phone.
+  function timetable(res, wx, from, days, caption, hideCaption) {
+    var rows = [], withWx = !!(wx && wx.data);
+    for (var i = 0; i < days; i++) {
+      var d = addDays(from, i), info = dayInfo(res, d);
+      rows.push('<tr class="' + info.cls + (d === TODAY ? " is-today" : "") + '"' + (d === TODAY ? ' aria-current="date"' : '') + '>' +
+        '<td class="d"><b>' + esc(utcDay(d, { weekday: "short" })) + '</b> <span>' + esc(utcDay(d, { month: "short", day: "numeric" })) + '</span></td>' +
+        '<td class="rso">' + info.mark + '</td>' +
+        '<td class="end">' + (info.closed ? "" : esc(time(stopFor(d, wx)))) + '</td>' +
+        (withWx ? '<td class="fc">' + wxCell(wx, d) + '</td>' : '') + '</tr>');
+    }
+    return '<table class="tt"><caption' + (hideCaption ? ' class="sr-only"' : '') + '>' + esc(caption) + '</caption>' +
+      '<thead><tr><th scope="col">Day</th><th scope="col">RSO on duty</th><th scope="col">Shooting ends</th>' + (withWx ? '<th scope="col">Forecast high</th>' : '') + '</tr></thead>' +
+      '<tbody>' + rows.join("") + '</tbody></table>';
+  }
+  function rangeLabel(from, days) {
+    var to = addDays(from, days - 1);
+    var a = utcDay(from, { month: "short", day: "numeric" });
+    var b = utcDay(from, { month: "short" }) === utcDay(to, { month: "short" }) ? utcDay(to, { day: "numeric" }) : utcDay(to, { month: "short", day: "numeric" });
+    return a + "–" + b;
+  }
+  function key(res) {
+    return '<p class="key"><span class="st st-ok">RSO on duty</span><span class="st st-none">No RSO listed</span><span class="st st-stop">Closed</span>' +
       (res.fixture ? '<span class="tag">Sample schedule</span>' : '') + '</p>';
   }
 
@@ -216,22 +232,28 @@
   // ---- today panel ----
   function renderStop(wx) {
     var el = $("[data-stop-time]"); if (!el) return;
-    var t = time(stopFor(TODAY, wx)).split(" ");
-    el.innerHTML = esc(t[0]) + '<small>' + esc(t[1]) + '</small>';
+    el.innerHTML = esc(time(stopFor(TODAY, wx))) + '<small>30 minutes before sunset</small>';
     var dt = $("[data-today-date]");
-    if (dt) dt.textContent = utcDay(TODAY, { weekday: "long" }) + " · " + utcDay(TODAY, { month: "short", day: "numeric" });
+    if (dt) dt.textContent = utcDay(TODAY, { weekday: "long", month: "long", day: "numeric" });
   }
   function renderToday(res, wx) {
     renderStop(wx && wx.data ? wx : null);
     var r = $("[data-today-rso]");
-    if (r) r.innerHTML = res.state === "ok" ? dayInfo(res, TODAY).chip : '<span class="chip chip-warn">Schedule unavailable</span>';
+    if (r) {
+      var info = dayInfo(res, TODAY);
+      r.innerHTML = res.state !== "ok" ? '<span class="st st-warn">Schedule unavailable</span><small>Check the club calendar and assume no RSO.</small>'
+        : info.closed ? info.mark + '<small>No shooting today.</small>'
+        : info.times ? info.mark + '<small>Members only.</small>'
+        : info.mark + '<small>No shooting without an RSO.</small>';
+      if (info.closed) { var st = $("[data-stop-time]"); if (st) st.innerHTML = '<span class="dim">Closed today</span>'; }
+    }
     var n = $("[data-wx-now]");
     if (n) {
       var cur = wx.data && wx.data.current;
       n.innerHTML = cur && wx.state === "ok"
-        ? iconFor(cur.weather_code) + Math.round(cur.temperature_2m) + '° <span class="dim">' + esc(WMO[cur.weather_code] || "") + ' · Wind ' + Math.round(cur.wind_speed_10m) + ' mph</span>'
-        : wx.state === "stale" ? '<span class="dim">Forecast offline · last saved ' + esc(ago(wx.fetchedAt)) + '</span>'
-        : '<span class="dim">Forecast unavailable · stop time still exact</span>';
+        ? '<span class="wx">' + iconFor(cur.weather_code) + Math.round(cur.temperature_2m) + '° ' + esc(WMO[cur.weather_code] || "") + '</span><small>Wind ' + Math.round(cur.wind_speed_10m) + ' mph</small>'
+        : wx.state === "stale" ? '<span class="dim">Forecast offline</span><small>Last saved ' + esc(ago(wx.fetchedAt)) + '. The stop time comes from the sunset table.</small>'
+        : '<span class="dim">Forecast unavailable</span><small>The stop time comes from the sunset table.</small>';
     }
     var m = $("[data-feed-meta]");
     if (m) {
@@ -239,7 +261,7 @@
       if (res.fixture) bits.push("Sample schedule");
       if (isStale(res)) bits.push("Schedule updated " + ago(res.fetchedAt));
       if (wx.fixture) bits.push("Sample forecast");
-      else if (wx.state === "ok") bits.push('Forecast: <a href="https://open-meteo.com/">Open-Meteo</a>, ' + esc(ago(wx.fetchedAt)));
+      else if (wx.state === "ok") bits.push('Forecast from <a href="https://open-meteo.com/">Open-Meteo</a>, ' + esc(ago(wx.fetchedAt)));
       m.innerHTML = bits.join(" · ");
     }
   }
@@ -260,11 +282,16 @@
   if (week || $("[data-today-rso]")) {
     Promise.all([loadSchedule(), loadWeather()]).then(function (r) {
       renderToday(r[0], r[1]);
-      if (week) week.innerHTML = scheduleAlert(r[0]) + tiles(r[0], r[1], 7) + legend(r[0]);
+      if (week) week.innerHTML = scheduleAlert(r[0]) + timetable(r[0], r[1], TODAY, 7, "Next seven days", true) + key(r[0]);
     });
   }
   if (cal) loadSchedule().then(function (res) {
-    cal.innerHTML = scheduleAlert(res) + tiles(res, null, +(cal.getAttribute("data-days") || 21), "days-21") + legend(res);
+    var n = +(cal.getAttribute("data-days") || 21), out = [];
+    for (var i = 0; i < n; i += 7) {
+      var len = Math.min(7, n - i), from = addDays(TODAY, i);
+      out.push(timetable(res, null, from, len, (i === 0 ? "This week, " : "") + rangeLabel(from, len)));
+    }
+    cal.innerHTML = scheduleAlert(res) + '<div class="tables">' + out.join("") + '</div>' + key(res);
   });
 
   window.IHSite = { loadWeather: loadWeather, loadSchedule: loadSchedule, offsetFor: offsetFor, span: span, TODAY: TODAY };

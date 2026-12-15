@@ -1,9 +1,18 @@
-Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow)
+Fonts in this folder
+
+ih-serif.woff2, ih-serif-italic.woff2
+  Subset and renamed from Source Serif 4.
+  © 2014 - 2021 Adobe Systems Incorporated (http://www.adobe.com/), with Reserved Font Name 'Source'.
+
+ih-sans.woff2
+  Subset and renamed from Source Sans 3.
+  © 2023 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source'.
+
+The files were cut down to Latin characters for the web and renamed, as the
+licence asks of modified versions that carry a Reserved Font Name.
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
-This license is copied below, and is also available with a FAQ at:
-http://scripts.sil.org/OFL
-
+This license is available with a FAQ at: https://openfontlicense.org
 
 -----------------------------------------------------------
 SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
